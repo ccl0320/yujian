@@ -44,6 +44,7 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:16p
 #ult{height:100%;width:0;background:linear-gradient(90deg,#a87a22,#ffd36a)}
 #ultw.full div{box-shadow:0 0 14px #ffd36a}#ultw.full span{color:var(--gold)}
 #skills,#skills2{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;width:100%}#skills2{grid-template-columns:repeat(5,minmax(0,1fr));display:none}#skills2 .sk{min-height:46px;border-color:#ffd36a55}#skills2 .sk.hid{display:none}
+body.duo #ret2{border-color:#ff5a3a}body.duo #ret2 span{color:#ff8a6a}
 #ret2{position:fixed;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;pointer-events:none;display:none;z-index:7;border:1.5px dashed #ffd36a;border-radius:50%}#ret2 span{position:absolute;left:50%;top:-18px;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap;color:var(--gold);text-shadow:0 1px 4px #000}
 #lock2{position:fixed;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;border:2px solid var(--gold);border-radius:50%;pointer-events:none;display:none;box-shadow:0 0 12px #ffd36a}
 .sk{position:relative;pointer-events:auto;min-height:60px;border-radius:10px;border:1px solid #efe6d244;background:#0d111ccc;color:var(--paper);font:700 15px "Noto Serif TC",serif;padding:5px 2px 4px;cursor:pointer;overflow:hidden;text-align:center;line-height:1.2;touch-action:none}
@@ -172,7 +173,7 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:2px}
       <tr><td>八方劍陣</td><td>雙手從胸前快速往外拉開，劍陣向四面八方炸開</td><td>雙手</td></tr>
       <tr><td>排山倒海</td><td>雙掌同時往前推，氣浪把整排敵人震飛</td><td>雙手</td></tr>
       <tr><td>雙龍出海</td><td>雙手都比劍指，兩隻手各鎖一個目標，射速加倍</td><td>雙手</td></tr>
-      <tr><td>天劍降世</td><td>雙手張開高舉過頭，天降金劍轟擊全場</td><td>雙手</td></tr>
+      <tr><td>天劍降世</td><td>雙手張開高舉過頭，天降赤劍轟擊全場</td><td>雙手</td></tr>
     </table>
     <button class="b" id="bTutAgain" style="margin-top:8px">下次進第一章時重看手勢教學</button>
     </details>
@@ -458,7 +459,7 @@ const TR_N=8,TR_MAX=64,trPos=new Float32Array(TR_MAX*(TR_N-1)*2*3),trCol=new Flo
 for(let s=0;s<TR_MAX;s++)for(let j=0;j<TR_N-1;j++)for(let e=0;e<2;e++){const f=(j+e)/(TR_N-1),k=((s*(TR_N-1)+j)*2+e)*3;trCol[k]=.5*f;trCol[k+1]=.75*f;trCol[k+2]=.9*f}
 trGeo.setAttribute('position',new THREE.BufferAttribute(trPos,3));trGeo.setAttribute('color',new THREE.BufferAttribute(trCol,3));
 const trails=new THREE.LineSegments(trGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));trails.frustumCulled=false;scene.add(trails);
-const IC=new THREE.Color(),GOLDT=new THREE.Color(1.25,1.02,.6),P2T=new THREE.Color(1.35,1.05,.55),P2G=new THREE.Color(1,.75,.3);
+const IC=new THREE.Color(),GOLDT=new THREE.Color(1.25,1.02,.6),P2T=new THREE.Color(1.75,.4,.36),P2G=new THREE.Color(1,.28,.18);
 function syncSwords(){
   let n=0,g=0;const put=(o,tint,gc,gs)=>{if(n>=360||!o.visible)return;o.updateMatrix();swordIM.setMatrixAt(n,o.matrix);swordIM.setColorAt(n,tint||IC.setRGB(1,1,1));n++;
     if(gc&&g<GL_MAX){glPos[g*3]=o.position.x;glPos[g*3+1]=o.position.y;glPos[g*3+2]=o.position.z;glCol[g*3]=gc.r*gs;glCol[g*3+1]=gc.g*gs;glCol[g*3+2]=gc.b*gs;g++}};
@@ -538,7 +539,7 @@ const SKD={
   bf:{n:'八方劍陣',h:'雙手外拉',max:5,two:1,d:l=>l===1?'解鎖：雙手快速往外拉開，劍陣向四方炸開':`劍陣 ${18+4*l} 柄，傷害 ×${(1+.4*(l-1)).toFixed(1)}，冷卻 ${12-l} 秒`},
   psh:{n:'排山倒海',h:'雙掌前推',max:5,two:1,d:l=>l===1?'解鎖：雙掌往前推，氣浪震退並擊暈整排敵人':`氣浪傷害 ×${(1+.4*(l-1)).toFixed(1)}，暈眩更久，冷卻 ${(14-1.2*l).toFixed(1)} 秒`},
   sl2:{n:'雙龍出海',h:'雙手劍指',max:5,two:1,d:l=>l===1?'解鎖：雙手都比劍指，各鎖一個目標，射速加倍':`雙龍傷害 ×${(1+.3*(l-1)).toFixed(1)}，射速更快`},
-  tj:{n:'天劍降世',h:'雙手高舉',max:5,two:1,d:l=>l===1?'解鎖：雙手張開高舉過頭，天降金劍轟擊全場':`每名敵人 ${3+l} 柄金劍，傷害 ×${(1+.4*(l-1)).toFixed(1)}，冷卻 ${(16-1.5*l).toFixed(1)} 秒`}
+  tj:{n:'天劍降世',h:'雙手高舉',max:5,two:1,d:l=>l===1?'解鎖：雙手張開高舉過頭，天降赤劍轟擊全場':`每名敵人 ${3+l} 柄赤劍，傷害 ×${(1+.4*(l-1)).toFixed(1)}，冷卻 ${(16-1.5*l).toFixed(1)} 秒`}
 };
 const RELICS={
   crit:{n:'會心一擊',d:'每次命中 15% 機率造成 2.5 倍傷害'},
@@ -1242,7 +1243,7 @@ function drawHud(){
   const g=gesture();$('retl').textContent=S.phase==='story'?'停留＝繼續':S.choosing?'選擇':{point:'御劍',aim:S.dualT>0?'雙龍':'劍指',open:S.bell>0?'金鐘罩':'護體',fist:S.gauge>=100?(S.charge>=1?'放！':'蓄勢'):'收劍',ok:'劍雨',rock:'飛仙'}[g]||'劍指';
   $('chg').setAttribute('stroke-dasharray',`${S.charge*188.5} 189`);
   const lk=$('lock');if(S.aimE&&!S.aimE.dead&&!S.choosing){const s=toScreen(ecen(S.aimE,tA));if(s){lk.style.display='block';lk.style.transform=`translate(${s[0]}px,${s[1]}px)`}else lk.style.display='none'}else lk.style.display='none';
-  const r2=$('ret2');if(S.duo){if((hp2.on||window.__forceDuo)&&!S.choosing){r2.style.display='block';r2.style.transform=`translate(${hp2.x}px,${hp2.y}px)`;$('ret2l').textContent='二號・'+({point:'御劍',aim:'劍指',open:'護體',fist:S.gauge>=100?((S.charge2||0)>=1?'放！':'蓄勢'):'收劍'}[hp2.g]||'金劍')}else r2.style.display='none'}
+  const r2=$('ret2');if(S.duo){if((hp2.on||window.__forceDuo)&&!S.choosing){r2.style.display='block';r2.style.transform=`translate(${hp2.x}px,${hp2.y}px)`;$('ret2l').textContent='二號・'+({point:'御劍',aim:'劍指',open:'護體',fist:S.gauge>=100?((S.charge2||0)>=1?'放！':'蓄勢'):'收劍'}[hp2.g]||'赤劍')}else r2.style.display='none'}
   else if(input==='camera'&&hand2.on&&!S.choosing){hand2.x+=(hand2.tx-hand2.x)*.4;hand2.y+=(hand2.ty-hand2.y)*.4;r2.style.display='block';r2.style.transform=`translate(${hand2.x}px,${hand2.y}px)`;$('ret2l').textContent={aim:'劍指',open:'張掌',fist:'握拳',point:'食指',ok:'OK',rock:'搖滾'}[hand2.g]||'第二手'}else r2.style.display='none';
   const l2=$('lock2');if(S.aimE2&&!S.aimE2.dead&&S.aimE2!==S.aimE){const s2=toScreen(ecen(S.aimE2,tA));if(s2){l2.style.display='block';l2.style.transform=`translate(${s2[0]}px,${s2[1]}px)`}else l2.style.display='none'}else l2.style.display='none';
   let any2=false;BAR2.forEach(b=>{const el=$('sk-'+b.k),l=S.sk[b.k];el.classList.toggle('hid',!l);if(l)any2=true;const cd=CD[b.k]&&l?Math.max(0,S.cool[b.k]||0)/CD[b.k](l):0;el.querySelector('.cd').style.setProperty('--p',(cd*100)+'%');el.classList.toggle('on',(b.k==='sl2'&&S.dualT>0)||(b.k==='jzz'&&S.bell>0))});
@@ -1293,7 +1294,7 @@ function renderMeta(){
   $('bShop').textContent=`劍魂修煉（劍魂 ${Math.round(META.soul||0)}）`;
 }
 $('chap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;P().sel=b.dataset.c==='endless'?'endless':+b.dataset.c;saveMeta();renderMeta()});
-$('duoSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;META.duo=+b.dataset.d;saveMeta();renderMeta();if(META.duo)toast('雙人：兩人並肩站在鏡頭前，左邊是一號（藍劍）、右邊是二號（金劍），各用一隻手')});
+$('duoSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;META.duo=+b.dataset.d;saveMeta();renderMeta();if(META.duo)toast('雙人：兩人並肩站在鏡頭前，左邊是一號（藍劍）、右邊是二號（赤劍），各用一隻手')});
 $('ngSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;META.ngOn=+b.dataset.n;saveMeta();renderMeta()});
 function renderShop(){$('shopSoul').textContent=`劍魂 ${Math.round(META.soul||0)}　擊敗敵人、過章拿星都會累積劍魂；強化永久有效，每局開場生效。`;
   $('shopList').innerHTML=UPG.map(u=>{const l=upL(u.k),mx=u.c.length,c=u.c[l];return `<div class="up"><span class="lv">${l}/${mx}</span><b>${u.n}</b><small>${l?u.d(l):'尚未修煉'}${l<mx?'　→ '+u.d(l+1):''}</small><button data-k="${u.k}" ${l>=mx||(META.soul||0)<c?'disabled':''}>${l>=mx?'已圓滿':'修煉　'+c+' 劍魂'}</button></div>`}).join('')}
@@ -1310,8 +1311,8 @@ function bankSoul(){const n=Math.round(S.soul||0);if(n>0){META.soul=(META.soul||
 const DEFAULT_LATE={lvl:12,xp:0,nsw:13,sk:{jz:3,ht:3,wj:2,yu:1,sw:1,fx:1,more:0,len:1,vit:1,jzz:1,bf:0,psh:0,sl2:1,tj:0},relics:['chain','vamp'],maxHp:125,score:0,kills:0,wave:25};
 function setChMods(on){for(const m of CH[S.ch].mods){const M=MODS[m];on?M.on():M.off&&M.off()}}
 function start(){initAudio();duck(1);reset();S.dif=DIFF[META.diff];S.newAch=[];META.runs++;$('menu').hidden=true;$('over').hidden=true;$('story').hidden=true;$('boss').style.display='none';S.boss=null;S.bar=null;S.on=true;S.paused=false;last=performance.now();
-  S.duo=!!(META.duo&&(input==='camera'||window.__forceDuo));if(META.duo&&!S.duo)toast('雙人模式需要開鏡頭，這局改為單人');try{lm&&lm.setOptions&&lm.setOptions({numHands:S.duo?4:2})}catch(e){}
-  if(S.duo)setTimeout(()=>hint('雙人：左邊一號（藍劍）、右邊二號（金劍）。二號用食指或劍指射劍、揮手橫斬、張掌護體，劍意滿了握拳再放開放絕招',5200),2500);
+  S.duo=!!(META.duo&&(input==='camera'||window.__forceDuo));document.body.classList.toggle('duo',S.duo);if(META.duo&&!S.duo)toast('雙人模式需要開鏡頭，這局改為單人');try{lm&&lm.setOptions&&lm.setOptions({numHands:S.duo?4:2})}catch(e){}
+  if(S.duo)setTimeout(()=>hint('雙人：左邊一號（藍劍）、右邊二號（赤劍）。二號用食指或劍指射劍、揮手橫斬、張掌護體，劍意滿了握拳再放開放絕招',5200),2500);
   S.story=P().sel!=='endless';S.assist=false;S.cine=null;S.slowT=0;S.soul=0;S.soulRun=0;S.surv=null;S.ng=!!(S.story&&META.ngOn);
   if(!S.story){applyMeta(true);if(S.metaCard)S.pending++;setTheme(0);banner('竹林夜行','無盡模式 · 刺客將至');return}
   if(P().sel===MAIN&&allStars()){S.ch=MAIN;const b=P().snap[4]||META.p1.snap[4]||DEFAULT_LATE;loadBuild({...b,wave:Math.max(b.wave||0,25)});applyMeta(false)}
