@@ -405,6 +405,7 @@ function optimize(root){
 /* skinned (rigged) models: merge every primitive into one SkinnedMesh + one glow mesh, keep skeleton */
 function optimizeSkinned(root){
   const sms=[];root.traverse(o=>{if(o.isSkinnedMesh)sms.push(o)});if(!sms.length)return root;
+  const tm=sms.find(m=>m.material&&m.material.map);if(tm){const mt=tm.material;mt.map.colorSpace=THREE.SRGBColorSpace;mt.roughness=.62;mt.metalness=.1;root.userData.texMat=mt;for(const m of sms){m.material=mt;m.frustumCulled=false;m.castShadow=true}return root}
   const sk=sms[0].skeleton,bm=sms[0].bindMatrix.clone(),par=sms[0].parent,P={std:[],glow:[]};
   for(const m of sms){let g=m.geometry.clone();if(g.index)g=g.toNonIndexed();for(const k of Object.keys(g.attributes))if(!['position','normal','skinIndex','skinWeight'].includes(k))g.deleteAttribute(k);
     if(g.attributes.skinIndex.array.constructor!==Uint16Array)g.setAttribute('skinIndex',new THREE.BufferAttribute(Uint16Array.from(g.attributes.skinIndex.array),4));
@@ -554,7 +555,7 @@ const labelTex=(t,c)=>canvasTex(160,60,(g,w,h)=>{g.font='900 40px "Noto Serif TC
 const AFF={gold:{n:'金甲',c:0xffd36a,tex:labelTex('金甲','#ffd36a'),tip:'金甲精英：刀槍難入，先格擋讓他暈眩再打'},swift:{n:'疾風',c:0x7fdcff,tex:labelTex('疾風','#7fdcff'),tip:'疾風精英：出刀極快，提早張掌'},blood:{n:'嗜血',c:0xff4a3a,tex:labelTex('嗜血','#ff6a5a'),tip:'嗜血精英：砍中你會回血，務必格擋'}};
 const hpBgM=new THREE.SpriteMaterial({color:0x000000,opacity:.6,transparent:true,depthTest:false}),hpFgM=new THREE.SpriteMaterial({color:0xd7372b,depthTest:false});
 function spawn(type,lead){
-  const T=TYPES[type],mk=(lead&&lead.m&&proto[lead.m])?lead.m:T.m,clips=protoAnim[mk],o=clips?SkelU.clone(proto[mk]):proto[mk].clone(true),mats=[],BASE=clips?SKSTD:STD;
+  const T=TYPES[type],mk=(lead&&lead.m&&proto[lead.m])?lead.m:T.m,clips=protoAnim[mk],o=clips?SkelU.clone(proto[mk]):proto[mk].clone(true),mats=[],BASE=clips?(proto[mk].userData.texMat||SKSTD):STD;
   const em=BASE.clone();em.userData.em=new THREE.Color(0,0,0);mats.push(em);o.traverse(c=>{if(c.isMesh&&c.material===BASE)c.material=em});
   let mix=null,acts=null;if(clips){mix=new THREE.AnimationMixer(o);acts={};for(const c of clips){const a=mix.clipAction(c);if(['windup','slash','death','hit','shoot'].includes(c.name)){a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true}acts[c.name]=a}}
   o.scale.setScalar(T.s);o.position.set(type==='boss'?0:rnd(-6,6),0,-rnd(24,32));
