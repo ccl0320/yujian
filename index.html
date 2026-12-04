@@ -1263,6 +1263,7 @@ async function shareCard(){
   g.fillStyle='#ffd36a';g.font=`700 30px ${F}`;g.fillText('ccl0320.github.io/yujian　開鏡頭，用手勢御劍',W/2,H-48);
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'yujian.png',{type:'image/png'}),url='https://ccl0320.github.io/yujian/',text=`我在《御劍》${shareCtx.t}！開鏡頭用手勢御劍，你也來試試 ${url}`;
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(window.claude&&window.claude.use){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:'御劍戰績.png',data:blob});toast('戰績圖已儲存');return}}catch(e){toast('未儲存戰績圖');return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='御劍戰績.png';document.body.append(a);a.click();a.remove();
   try{await navigator.clipboard.writeText(text)}catch(e){}toast('戰績圖已下載，分享文字已複製');
 }
