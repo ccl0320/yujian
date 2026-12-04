@@ -164,7 +164,7 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:2px}
     <details class="more"><summary>招式一覽（單手 7 招、雙手 5 招）</summary>
     <table>
       <tr><td>御劍斬</td><td>手左右一揮，飛劍跟著橫斬整排敵人，手的高低決定斬的高度</td><td>初始</td></tr>
-      <tr><td>劍指</td><td>食指（或食指＋中指）朝上指，飛劍朝準心那一點連續射出；手放下＝收劍，什麼都不做</td><td>初始</td></tr>
+      <tr><td>劍指</td><td>手伸進鏡頭就是劍指，飛劍朝準心（食指指的位置）連續射出；手離開鏡頭＝收劍，飛劍回匣</td><td>初始</td></tr>
       <tr><td>護體</td><td>張開手掌格擋砍擊和暗器，刀落前一瞬張開算完美格擋</td><td>初始</td></tr>
       <tr><td>萬劍歸宗</td><td>絕招。劍意滿了以後握拳再張開，召喚幻劍攻擊全場</td><td>初始</td></tr>
       <tr><td>劍雨</td><td>比 OK 手勢，劍雨轟擊目標周圍</td><td>升級卡</td></tr>
@@ -554,7 +554,7 @@ const RELICS={
   wind:{n:'御風',d:'所有招式冷卻縮短 20%'}
 };
 const BAR2=[{k:'jzz'},{k:'bf'},{k:'psh'},{k:'sl2',n:'雙龍'},{k:'tj'}];
-const BAR=[{k:'jz',n:'劍斬'},{k:'zh',n:'劍指',h:'手指朝上',lv:'jz'},{k:'ht'},{k:'wj',n:'萬劍'},{k:'yu'},{k:'sw',n:'橫掃'},{k:'fx',n:'飛仙'}];
+const BAR=[{k:'jz',n:'劍斬'},{k:'zh',n:'劍指',h:'手入鏡',lv:'jz'},{k:'ht'},{k:'wj',n:'萬劍'},{k:'yu'},{k:'sw',n:'橫掃'},{k:'fx',n:'飛仙'}];
 $('skills').innerHTML=BAR.map(b=>`<button class="sk" id="sk-${b.k}" data-k="${b.k}">${b.n||SKD[b.k].n}<small>${b.h||SKD[b.k].h}</small><em></em><i class="cd"></i></button>`).join('');
 $('skills2').innerHTML=BAR2.map((b,i)=>`<button class="sk hid" id="sk-${b.k}" data-k="${b.k}">${b.n||SKD[b.k].n}<small>${SKD[b.k].h}</small><i class="cd"></i></button>`).join('');
 const CD={yu:l=>9-l,sw:l=>8-.8*l,fx:l=>18-2*l,jzz:l=>22-2*l,bf:l=>12-l,psh:l=>14-1.2*l,tj:l=>16-1.5*l};
@@ -616,7 +616,7 @@ function spawn(type,lead,opt){
 }
 const TUT=[
  {k:'sl',t:'御劍斬',cam:'手掌左右快速一揮，飛劍跟著橫斬。斬三次。',ptr:'按住畫面左右快速拖曳（或鍵盤 ← →）。斬三次。',need:3},
- {k:'fire',t:'劍指',cam:'食指朝上指（加中指也可以），飛劍朝準心連射。手放下就是收劍。',ptr:'點一下畫面，飛劍朝那一點射出（或按 W）。',need:1.4},
+ {k:'fire',t:'劍指',cam:'把手伸進鏡頭就是劍指，飛劍朝食指指的位置連射。手離開鏡頭就是收劍。',ptr:'點一下畫面，飛劍朝那一點射出（或按 W）。',need:1.4},
  {k:'parry',t:'護體格擋',cam:'敵人舉刀、頭上出現紅色「!」時張開手掌。張掌會耗「護體真氣」，刀落前一瞬才張開＝完美格擋，不耗真氣。擋下兩刀。',ptr:'敵人舉刀、頭上出現紅色「!」時按住「護體」。按住會耗「護體真氣」，刀落前一瞬才按＝完美格擋，不耗真氣。擋下兩刀。',need:2}];
 function tutDummies(){const live=S.en.filter(e=>e.dummy&&!e.dead).length;for(let i=live;i<3;i++){spawn('grunt');const e=S.en[S.en.length-1];e.dummy=true;e.st='ready';e.stT=1e9;e.o.position.set([-2.2,0,2.2][i],0,-7.5-Math.random());if(e.mix)playClip(e,'idle',0)}}
 function startTut(){S.phase='tut';S.tut={i:0,n:0,t:0};tutDummies();$('tut').style.display='block';tutShow()}
@@ -766,7 +766,7 @@ function startWave(){
   else{const n=Math.min(11,2+Math.floor(w*1.15));for(let i=0;i<n;i++){const r=Math.random();list.push(w>=3&&r<.18?'archer':w>=2&&r<.4?'brute':'grunt')}}
   if(S.mod&&S.mod.k==='ambush')for(let i=0;i<3;i++)list.push('archer');
   S.queue=list.map((t,i)=>({t:i*(w%5===0&&i===0?0:.9)+(t==='boss'?0:.4),type:t}));S.qT=0;
-  banner(w%5===0?`第 ${w} 波 · 魔頭`:`第 ${w} 波`,S.mod?'異象：'+MODS[S.mod.k].n+' · '+MODS[S.mod.k].d:w===1?(input==='camera'?'左右揮手橫斬，手指朝上射劍，舉刀時張掌格擋':'拖曳橫斬、點擊射劍，舉刀時按住「護體」'):'');hud();
+  banner(w%5===0?`第 ${w} 波 · 魔頭`:`第 ${w} 波`,S.mod?'異象：'+MODS[S.mod.k].n+' · '+MODS[S.mod.k].d:w===1?(input==='camera'?'左右揮手橫斬，手入鏡射劍，舉刀時張掌格擋':'拖曳橫斬、點擊射劍，舉刀時按住「護體」'):'');hud();
 }
 function startStoryWave(){
   const C=CH[S.ch],list=C.waves[S.cw];S.wave++;S.phase='fight';S.world=0;sfx.drum();S.waveHurt=false;S.mod=null;
@@ -775,7 +775,7 @@ function startStoryWave(){
   const L=[...list];if(S.ng){const pool=POOL[Math.min(S.ch,POOL.length-1)];for(let i=0;i<2;i++)L.splice(1,0,pool[Math.floor(Math.random()*pool.length)])}
   S.queue=L.map((x,i)=>typeof x==='string'?{t:i*.9+.4,type:x}:{t:i*.9+1.2,type:x.type,lead:x.lead});S.qT=0;
   const last=S.cw===C.waves.length-1,ld=last&&list.find(x=>x.lead);
-  banner(last?`首領 · ${ld.lead.name}`:`${C.t} · ${S.cw+1} / ${C.waves.length}`,S.ch===0&&S.cw===0?(input==='camera'?'左右揮手橫斬，手指朝上射劍，舉刀時張掌格擋':'拖曳橫斬、點擊射劍，舉刀時按住「護體」'):last?'擊敗首領，本章就結束了':'');hud();
+  banner(last?`首領 · ${ld.lead.name}`:`${C.t} · ${S.cw+1} / ${C.waves.length}`,S.ch===0&&S.cw===0?(input==='camera'?'左右揮手橫斬，手入鏡射劍，舉刀時張掌格擋':'拖曳橫斬、點擊射劍，舉刀時按住「護體」'):last?'擊敗首領，本章就結束了':'');hud();
 }
 const POOL=[['grunt'],['grunt','grunt','brute'],['grunt','archer','brute'],['grunt','brute','archer'],['grunt','brute','archer'],['grunt','brute','archer']];
 const SPN={swarm:['群敵','一大群刺客蜂擁而上，數量多但比較脆'],ambush:['伏兵！','左右兩側殺出，先顧好身邊'],elite:['精英小隊','金甲減傷、疾風迅捷、嗜血回血'],volley:['箭雨','弓手齊射，記得張掌擋暗器'],survive:['限時求生','撐過時間就算過關，敵人會源源不絕']};
@@ -869,14 +869,12 @@ function classify(slot,h){
   const m=fmem[slot];h.c.forEach((v,i)=>{if(v>.55)m[i]=1;else if(v<.15)m[i]=0});
   if(h.pinchR<.33)pmem[slot]=1;else if(h.pinchR>.48)pmem[slot]=0;
   const [I,M,R,P]=m,n=I+M+R+P,pinch=pmem[slot];
-  const L=h.l,pw=Math.max(.03,h.palm),up=(t,m)=>L[m].y-L[t].y>pw*.35,low=L[9].y>.8;
-  let g='rest';h.two=!!(I&&M);
-  if(low)g='rest';
-  else if(pinch&&(M||R)&&!(I&&M&&R&&P&&h.pinchR>.3))g='ok';
+  const L=h.l,pw=Math.max(.03,h.palm),up=(t,m)=>L[m].y-L[t].y>pw*.35;
+  let g='aim';h.two=!!(I&&M);h.idx=!!I;
+  if(pinch&&(M||R)&&!(I&&M&&R&&P&&h.pinchR>.3))g='ok';
   else if(I&&P&&!M&&!R)g='rock';
   else if(n===4&&up(12,9)&&up(16,13))g='open';
   else if(n===0)g='fist';
-  else if(I&&!R&&!P&&up(8,5))g='aim';
   h.fl=m.slice();return g;
 }
 function stabilize(slot,g,cur){const st=stab[slot];if(!g)return cur;if(g===st.g)st.n++;else{st.g=g;st.n=0}return st.n>=(g==='ok'||g==='rock'?2:1)?g:cur}
@@ -891,14 +889,14 @@ function readHand(){
 }
 function handResult(r){
   const L=r.landmarks||[],WL=r.worldLandmarks||[];
-  if(!L.length){marks=marks2=null;hand2.on=false;if((S.t||0)-hand.lastSeen>.3){hand.g='rest';stab[0].g=''}if((S.t||0)-hp2.lastSeen>.3)hp2.g='rest';return}
+  if(!L.length){marks=marks2=null;hand2.on=false;const pn=performance.now();if(pn-(hand.seen||0)>300){hand.g='rest';stab[0].g=''}if(pn-(hp2.seen||0)>300)hp2.g='rest';return}
   const hs=L.map((l,i)=>analyze(l,WL[i]));if(S.duo){duoHands(hs);return}let pi=0;
   if(hs.length>1&&prevP){const d0=Math.hypot(hs[0].cx-prevP[0],hs[0].cy-prevP[1]),d1=Math.hypot(hs[1].cx-prevP[0],hs[1].cy-prevP[1]);pi=d0<=d1?0:1}
   else if(hs.length>1)pi=hs[0].cx>hs[1].cx?0:1;
   const A=hs[pi],B=hs.length>1?hs[1-pi]:null;marks=A.l;marks2=B&&B.l;prevP=[A.cx,A.cy];
-  hand.lastSeen=S.t||0;
+  hand.lastSeen=S.t||0;hand.seen=performance.now();
   A.g=classify(0,A);hand.fl=A.fl;hand.raw=A.g;hand.g=stabilize(0,A.g,hand.g);
-  const l=A.l,a=hand.g==='aim'?(A.two?{x:(l[8].x+l[12].x)/2,y:(l[8].y+l[12].y)/2}:l[8]):hand.g==='point'?l[8]:l[9],nx=mapN(1-a.x),ny=mapN(a.y);
+  const l=A.l,a=hand.g==='aim'?(A.two?{x:(l[8].x+l[12].x)/2,y:(l[8].y+l[12].y)/2}:A.idx?l[8]:l[9]):hand.g==='point'?l[8]:l[9],nx=mapN(1-a.x),ny=mapN(a.y);
   const now=performance.now()/1000;
   hand.tx=nx*innerWidth;hand.ty=ny*innerHeight;
   let qSpeed=0;
@@ -979,8 +977,8 @@ function updateP2(dt,frozen){
 function duoHands(hs){const now=performance.now()/1000,sx=h=>mapN(1-h.cx),c1=hs.filter(h=>sx(h)<.5),c2=hs.filter(h=>sx(h)>=.5);
   const near=(arr,prev)=>{if(!arr.length)return null;if(!prev)return arr[0];let b=arr[0],bd=1e9;for(const h of arr){const d=Math.hypot(h.cx-prev[0],h.cy-prev[1]);if(d<bd){bd=d;b=h}}return b};
   const A=near(c1,prevP),B=near(c2,prevP2);marks=A?A.l:null;marks2=B?B.l:null;hand2.on=false;
-  if(A){prevP=[A.cx,A.cy];hand.lastSeen=S.t||0;A.g=classify(0,A);hand.fl=A.fl;hand.raw=A.g;hand.g=stabilize(0,A.g,hand.g);const l=A.l,a=hand.g==='aim'?(A.two?{x:(l[8].x+l[12].x)/2,y:(l[8].y+l[12].y)/2}:l[8]):hand.g==='point'?l[8]:l[9],nx=mapN(1-a.x),ny=mapN(a.y);hand.tx=nx*innerWidth;hand.ty=ny*innerHeight;if(S.on&&hand.g!=='rest')feedSwipe(nx,now)}else if((S.t||0)-hand.lastSeen>.3)hand.g='rest';
-  if(B){prevP2=[B.cx,B.cy];hp2.on=true;hp2.lastSeen=S.t||0;B.g=classify(1,B);hp2.g=stabilize(1,B.g,hp2.g);const l=B.l,a=hp2.g==='aim'?(B.two?{x:(l[8].x+l[12].x)/2,y:(l[8].y+l[12].y)/2}:l[8]):hp2.g==='point'?l[8]:l[9],nx=mapN(1-a.x),ny=mapN(a.y);hp2.tx=nx*innerWidth;hp2.ty=ny*innerHeight;if(S.on&&hp2.g!=='rest')feedSwipe2(nx,now)}else hp2.on=false}
+  if(A){prevP=[A.cx,A.cy];hand.lastSeen=S.t||0;hand.seen=performance.now();A.g=classify(0,A);hand.fl=A.fl;hand.raw=A.g;hand.g=stabilize(0,A.g,hand.g);const l=A.l,a=hand.g==='aim'?(A.two?{x:(l[8].x+l[12].x)/2,y:(l[8].y+l[12].y)/2}:A.idx?l[8]:l[9]):hand.g==='point'?l[8]:l[9],nx=mapN(1-a.x),ny=mapN(a.y);hand.tx=nx*innerWidth;hand.ty=ny*innerHeight;if(S.on&&hand.g!=='rest')feedSwipe(nx,now)}else if(performance.now()-(hand.seen||0)>300)hand.g='rest';
+  if(B){prevP2=[B.cx,B.cy];hp2.on=true;hp2.lastSeen=S.t||0;hp2.seen=performance.now();B.g=classify(1,B);hp2.g=stabilize(1,B.g,hp2.g);const l=B.l,a=hp2.g==='aim'?(B.two?{x:(l[8].x+l[12].x)/2,y:(l[8].y+l[12].y)/2}:B.idx?l[8]:l[9]):hp2.g==='point'?l[8]:l[9],nx=mapN(1-a.x),ny=mapN(a.y);hp2.tx=nx*innerWidth;hp2.ty=ny*innerHeight;if(S.on&&hp2.g!=='rest')feedSwipe2(nx,now)}else hp2.on=false}
 function feedSwipe(x,t){
   SW.hist.push([x,t]);while(SW.hist.length>2&&t-SW.hist[0][1]>.2)SW.hist.shift();
   if(SW.hist.length<2)return;
