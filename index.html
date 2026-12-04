@@ -218,7 +218,7 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:2px}
 </div>
 
 <script>window.MODELS={"assassin": "775f14b1", "brute": "02982f21", "archer": "b042800a", "boss": "482fd99f", "sword": "d793c0af", "jar": "89013331", "medbox": "816be89e", "captain": "21ac0550", "chief": "ef3eecb1", "priest": "3eac584c", "master": "3b962975"};</script>
-<script>window.MUSIC="music.mp3?v=67055446";</script>
+<script>window.MUSIC=["music/0.mp3?v=c6c61c1b", "music/1.mp3?v=6cfe7cc3", "music/2.mp3?v=a677c62f", "music/3.mp3?v=968e043c", "music/4.mp3?v=f502f23d"];</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -365,7 +365,7 @@ TH.push(mkTheme({sky:scene.background,fog:0x1a2436,hemi:[0x8fa7d6,0x1a1410,1.1],
  const tg=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:0xff2a10,opacity:.3,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));tg.position.set(0,6,-2);tg.scale.setScalar(18);th.add(tg);
  T.group.add(th);TH.push(T)}
 let theme=-1;
-function setTheme(i){i=clamp(i|0,0,TH.length-1);if(i===theme)return;theme=i;const T=TH[i];
+function setTheme(i){i=clamp(i|0,0,TH.length-1);if(i===theme)return;theme=i;const T=TH[i];playTrack(i);prefetchTrack(i+1);
   scene.background=T.sky;scene.fog.color.set(T.fog);hemi.color.set(T.hemi[0]);hemi.groundColor.set(T.hemi[1]);hemi.intensity=T.hemi[2];key.color.set(T.key);
   moon.visible=halo.visible=!!T.moon;mts.forEach((m,j)=>{m.visible=!!T.mts;if(T.mts)m.material.color.set(T.mts[j])});
   ground.material.map=T.ground;ground.material.roughness=T.gr||1;ground.material.needsUpdate=true;path.material.map=T.path;path.scale.x=T.pw/5;path.material.needsUpdate=true;
@@ -387,7 +387,7 @@ const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 {const MK=Object.keys(window.MODELS);let nd=0;
  await Promise.all(MK.map(async k=>{const v=window.MODELS[k];const buf=(typeof v==='string'&&v.length>100)?b64(v):await (await fetch('m/'+k+'.glb'+(v?'?v='+v:''))).arrayBuffer();
   const g=await new Promise((res,rej)=>loader.parse(buf,'',res,rej));proto[k]=g.scene;if(g.animations.length)protoAnim[k]=g.animations;nd++;$('bCam').textContent=`載入中… ${Math.round(nd/MK.length*100)}%`}));
- if(window.MUSIC&&window.MUSIC.length<100)window._musicP=fetch(window.MUSIC).then(r=>r.arrayBuffer()).catch(()=>null)}
+ prefetchTrack(0)}
 /* ---- performance: merge every model part into one mesh (vertex colours) ---- */
 const STD=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:.12,flatShading:true});
 const GLOWM=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});
@@ -445,7 +445,15 @@ function syncSwords(){
 $('bCam').textContent='開啟鏡頭 · 手勢御劍';$('bCam').disabled=false;$('bPtr').disabled=false;
 
 /* ================= audio ================= */
-let ac=null,master,musicG,sfxG,noiseBuf=null,musicSrc=null,musicBuf=null;
+var ac=null,master,musicG,sfxG,noiseBuf=null,musicSrc=null,musicBuf=null,trackG=null,curTrack=-1,wantTrack=0;
+var TRK=TRK||{},TRKF=TRKF||{};
+function trackData(i){const v=(window.MUSIC||[])[i];if(!v)return null;if(v.length>100)return Promise.resolve(b64(v));TRKF=TRKF||{};return TRKF[i]||(TRKF[i]=fetch(v).then(r=>r.arrayBuffer()).catch(()=>null))}
+function prefetchTrack(i){const v=(window.MUSIC||[])[i];if(v&&v.length<100)trackData(i)}
+function getTrack(i){TRK=TRK||{};if(!TRK[i]){const d=trackData(i);TRK[i]=d?d.then(buf=>buf&&ac.decodeAudioData(buf)).catch(()=>null):Promise.resolve(null)}return TRK[i]}
+function playTrack(i){wantTrack=i;if(!ac||curTrack===i)return;getTrack(i).then(b=>{if(!b||wantTrack!==i||curTrack===i)return;curTrack=i;const t=ac.currentTime,g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+1.8);g.connect(musicG);
+  const src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(g);src.start();
+  if(musicSrc){const os=musicSrc,og=trackG;og.gain.cancelScheduledValues(t);og.gain.setValueAtTime(og.gain.value,t);og.gain.linearRampToValueAtTime(0,t+1.8);setTimeout(()=>{try{os.stop()}catch(e){}os.disconnect();og.disconnect()},2000)}
+  musicSrc=src;trackG=g;musicBuf=b})}
 const AUD={music:true,sfx:true};try{const a=JSON.parse(localStorage.getItem('yujian3d-audio')||'{}');Object.assign(AUD,a)}catch(e){}
 function initAudio(){
   if(ac){if(ac.state==='suspended')ac.resume();return}
@@ -455,8 +463,7 @@ function initAudio(){
   musicG=ac.createGain();musicG.gain.value=AUD.music?.42:0;musicG.connect(master);
   sfxG=ac.createGain();sfxG.gain.value=AUD.sfx?1:0;sfxG.connect(master);
   noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-  const mp=window.MUSIC&&window.MUSIC.length>100?Promise.resolve(b64(window.MUSIC)):window._musicP||(window.MUSIC?fetch(window.MUSIC).then(r=>r.arrayBuffer()):null);
-  if(mp){mp.then(buf=>buf&&ac.decodeAudioData(buf)).then(b=>{if(!b)return;musicBuf=b;musicSrc=ac.createBufferSource();musicSrc.buffer=b;musicSrc.loop=true;musicSrc.connect(musicG);musicSrc.start()}).catch(()=>{})}
+  playTrack(wantTrack);
 }
 function duck(v,t){if(!ac||!AUD.music)return;musicG.gain.setTargetAtTime(.42*v,ac.currentTime,t||.3)}
 function setAudio(k){AUD[k]=!AUD[k];try{localStorage.setItem('yujian3d-audio',JSON.stringify(AUD))}catch(e){}if(ac){if(k==='music')musicG.gain.setTargetAtTime(AUD.music?.42:0,ac.currentTime,.1);else sfxG.gain.value=AUD.sfx?1:0}audioBtns()}
@@ -1275,7 +1282,7 @@ $('bAgain').onclick=start;$('bAssist').onclick=()=>{META.assist[S.ch]=1;saveMeta
 $('bMus').onclick=()=>{initAudio();setAudio('music')};$('bSfx').onclick=()=>{initAudio();setAudio('sfx')};audioBtns();
 $('bMenu').onclick=()=>{$('over').hidden=true;$('menu').hidden=false};
 reset();S.wave=1;for(let i=0;i<3;i++)spawn('grunt');S.en.forEach(e=>e.o.position.x=rnd(-2,2));
-window.__S=S;window.__cam=camera;window.__R=renderer;window.__aud=()=>({st:ac&&ac.state,buf:!!musicBuf,dur:musicBuf&&musicBuf.duration});window.__T=THREE;window.__dbg={CH,setTheme:i=>setTheme(i),damage,spawnProp,dual,slash,gainXp,spawn,tryUlt,trySkill,startWave,pickCard};
+window.__S=S;window.__cam=camera;window.__R=renderer;window.__aud=()=>({st:ac&&ac.state,buf:!!musicBuf,dur:musicBuf&&musicBuf.duration,track:curTrack});window.__T=THREE;window.__dbg={CH,setTheme:i=>setTheme(i),damage,spawnProp,dual,slash,gainXp,spawn,tryUlt,trySkill,startWave,pickCard};
 requestAnimationFrame(loop);
 </script>
 </body>
