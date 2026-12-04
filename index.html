@@ -217,8 +217,8 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:2px}
   </div>
 </div>
 
-<script>window.MODELS={"assassin": 0, "brute": 0, "archer": 0, "boss": 0, "sword": 0, "jar": 0, "medbox": 0, "captain": 0, "chief": 0, "priest": 0, "master": 0};</script>
-<script>window.MUSIC="music.mp3";</script>
+<script>window.MODELS={"assassin": "775f14b1", "brute": "02982f21", "archer": "b042800a", "boss": "482fd99f", "sword": "5a26941d", "jar": "89013331", "medbox": "816be89e", "captain": "21ac0550", "chief": "ef3eecb1", "priest": "3eac584c", "master": "3b962975"};</script>
+<script>window.MUSIC="music.mp3?v=67055446";</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -385,7 +385,7 @@ const proto={},protoAnim={};
 function b64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 {const MK=Object.keys(window.MODELS);let nd=0;
- await Promise.all(MK.map(async k=>{const v=window.MODELS[k];const buf=(typeof v==='string'&&v.length>100)?b64(v):await (await fetch('m/'+k+'.glb')).arrayBuffer();
+ await Promise.all(MK.map(async k=>{const v=window.MODELS[k];const buf=(typeof v==='string'&&v.length>100)?b64(v):await (await fetch('m/'+k+'.glb'+(v?'?v='+v:''))).arrayBuffer();
   const g=await new Promise((res,rej)=>loader.parse(buf,'',res,rej));proto[k]=g.scene;if(g.animations.length)protoAnim[k]=g.animations;nd++;$('bCam').textContent=`載入中… ${Math.round(nd/MK.length*100)}%`}));
  if(window.MUSIC&&window.MUSIC.length<100)window._musicP=fetch(window.MUSIC).then(r=>r.arrayBuffer()).catch(()=>null)}
 /* ---- performance: merge every model part into one mesh (vertex colours) ---- */
