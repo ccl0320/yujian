@@ -818,7 +818,14 @@ const vid=$('vid'),camC=$('cam'),camX=camC.getContext('2d');
 const MPV=window.__MPV||'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',MPM=window.__MPM||'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 const MPO=d=>({baseOptions:{modelAssetPath:MPM,delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.4,minHandPresenceConfidence:.4,minTrackingConfidence:.4});
 /* hand detection in a Web Worker so it never blocks rendering; falls back to main thread */
-let HW=null,hwBusy=false,hwT=0,hdT=0,hdMs=0;
+let HW=null,hwBusy=false,hwT=0,hdT=0,hdMs=0,DLX=null,curNH=2;
+/* auto-pick GPU vs CPU delegate: whichever detects faster on this machine (GPU readback stalls on some Windows/ANGLE setups) */
+function dlTick(ms){if(!DLX||DLX.busy||DLX.done)return;DLX.n++;DLX.sum=(DLX.sum||0)+ms;if(DLX.n<45)return;const avg=DLX.sum/DLX.n;DLX.ms[DLX.dl]=avg;DLX.n=DLX.sum=0;
+  const other=DLX.dl==='GPU'?'CPU':'GPU';
+  if(DLX.ms[other]!=null){const best=DLX.ms.CPU<DLX.ms.GPU?'CPU':'GPU';if(best!==DLX.dl){lm=DLX.lms[best];DLX.dl=best}DLX.done=true;return}
+  if(avg<12){DLX.done=true;return}
+  DLX.busy=true;(DLX.lms[other]?Promise.resolve(DLX.lms[other]):DLX.VS.HandLandmarker.createFromOptions(DLX.fs,MPO(other))).then(x=>{try{x.setOptions({numHands:curNH})}catch(_){}DLX.lms[other]=x;lm=x;DLX.dl=other;hdMs=0;DLX.busy=false}).catch(()=>{DLX.busy=false;DLX.done=true})}
+
 function startWorker(){return new Promise((res,rej)=>{
   if(!window.Worker||!window.createImageBitmap)return rej('no worker');
   const code=`self.module={exports:{}};self.exports=self.module.exports;let __wVS=null,__wlm=null;
@@ -842,8 +849,9 @@ async function startCam(){
   vid.srcObject=stream;await vid.play();
   msg.textContent='載入手勢模型中（約 5–10 秒）…';
   lm=null;try{if(!window.__noWorker&&/[?&]hw=1/.test(location.search))lm=await startWorker()}catch(e){console.warn('hand worker fallback',e);try{HW&&HW.terminate()}catch(_){}HW=null}
-  if(!lm){const VS=await import(MPV+'/vision_bundle.mjs');const fs=await VS.FilesetResolver.forVisionTasks(MPV+'/wasm');
-    try{lm=await VS.HandLandmarker.createFromOptions(fs,MPO('GPU'))}catch(e){lm=await VS.HandLandmarker.createFromOptions(fs,MPO('CPU'))}}
+  if(!lm){const VS=await import(MPV+'/vision_bundle.mjs');const fs=await VS.FilesetResolver.forVisionTasks(MPV+'/wasm');DLX={VS,fs,lms:{},ms:{},n:0};
+    const want=/[?&]cpu=1/.test(location.search)?'CPU':'GPU';
+    try{lm=await VS.HandLandmarker.createFromOptions(fs,MPO(want));DLX.dl=want}catch(e){lm=await VS.HandLandmarker.createFromOptions(fs,MPO('CPU'));DLX.dl='CPU'}DLX.lms[DLX.dl]=lm;DLX.ms={};DLX.n=0}
   camC.width=300;camC.height=224;camC.style.display='block';msg.textContent='';
 }
 const hand2={on:false,g:'',x:0,y:0,tx:0,ty:0,size:0,nx:0,ny:0},stab=[{g:'',n:0},{g:'',n:0}],H={hist:[],armJ:true,armB:true,armP:true,armT:true,jT:0,tT:0};
@@ -879,7 +887,7 @@ function readHand(){
     createImageBitmap(vid).then(b=>HW.postMessage({bmp:b,t:n},[b])).catch(()=>{hwBusy=false});return}
   const n=performance.now();if(n-hdT<38)return;
   lastVT=vid.currentTime;hdT=n;const r=lm.detectForVideo(vid,n),ms=performance.now()-n;hdMs=hdMs*.9+ms*.1;
-  handResult(r);
+  dlTick(ms);handResult(r);
 }
 function handResult(r){
   const L=r.landmarks||[],WL=r.worldLandmarks||[];
@@ -1313,7 +1321,7 @@ function loop(now){
   FR++;if(Q>.5&&(FR&1))renderer.shadowMap.needsUpdate=true;
   renderer.render(scene,camera);
   perf(dt);
-  if(DBG){DBG.n++;DBG.t+=dt;if(DBG.t>.5){DBG.el.textContent=`${Math.round(DBG.n/DBG.t)} fps · 辨識 ${hdMs.toFixed(1)}ms${lm&&lm.worker?' (背景 '+(window.__hwMs||0).toFixed(0)+'ms)':''} · 解析度 ${DPR} · 陰影 ${Q>.5?'開':'關'} · ${renderer.info.render.calls} draws`;DBG.n=DBG.t=0}}
+  if(DBG){DBG.n++;DBG.t+=dt;if(DBG.t>.5){DBG.el.textContent=`${Math.round(DBG.n/DBG.t)} fps · 辨識 ${DLX?DLX.dl:''} ${hdMs.toFixed(1)}ms${DLX&&DLX.ms.GPU?' [GPU '+DLX.ms.GPU.toFixed(0)+(DLX.ms.CPU?' / CPU '+DLX.ms.CPU.toFixed(0):'')+']':''}${lm&&lm.worker?' (背景 '+(window.__hwMs||0).toFixed(0)+'ms)':''} · 解析度 ${DPR} · 陰影 ${Q>.5?'開':'關'} · ${renderer.info.render.calls} draws`;DBG.n=DBG.t=0}}
   hudT+=dt;if(S.on&&hudT>.12){hudT=0;hud()}
   requestAnimationFrame(loop);
 }
@@ -1353,7 +1361,7 @@ function bankSoul(){const n=Math.round(S.soul||0);if(n>0){META.soul=(META.soul||
 const DEFAULT_LATE={lvl:12,xp:0,nsw:13,sk:{jz:3,ht:3,wj:2,yu:1,sw:1,fx:1,more:0,len:1,vit:1,jzz:1,bf:0,psh:0,sl2:1,tj:0},relics:['chain','vamp'],maxHp:125,score:0,kills:0,wave:25};
 function setChMods(on){for(const m of CH[S.ch].mods){const M=MODS[m];on?M.on():M.off&&M.off()}}
 function start(){initAudio();duck(1);reset();S.dif=DIFF[META.diff];S.newAch=[];META.runs++;$('menu').hidden=true;$('over').hidden=true;$('story').hidden=true;$('boss').style.display='none';S.boss=null;S.bar=null;S.on=true;S.paused=false;last=performance.now();
-  S.duo=!!(META.duo&&(input==='camera'||window.__forceDuo));document.body.classList.toggle('duo',S.duo);if(META.duo&&!S.duo)toast('雙人模式需要開鏡頭，這局改為單人');try{lm&&lm.setOptions&&lm.setOptions({numHands:S.duo?4:2})}catch(e){}
+  S.duo=!!(META.duo&&(input==='camera'||window.__forceDuo));document.body.classList.toggle('duo',S.duo);if(META.duo&&!S.duo)toast('雙人模式需要開鏡頭，這局改為單人');try{curNH=S.duo?4:2;if(DLX)for(const k in DLX.lms)DLX.lms[k].setOptions({numHands:curNH});else lm&&lm.setOptions&&lm.setOptions({numHands:curNH})}catch(e){}
   if(S.duo)setTimeout(()=>hint('雙人：左邊一號（藍劍）、右邊二號（赤劍）。二號用食指或劍指射劍、揮手橫斬、張掌護體，劍意滿了握拳再放開放絕招',5200),2500);
   S.story=P().sel!=='endless';S.assist=false;S.cine=null;S.slowT=0;S.soul=0;S.soulRun=0;S.surv=null;S.ng=!!(S.story&&META.ngOn);
   if(!S.story){applyMeta(true);if(S.metaCard)S.pending++;setTheme(0);banner('竹林夜行','無盡模式 · 刺客將至');return}
