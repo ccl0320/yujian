@@ -465,13 +465,13 @@ const IC=new THREE.Color(),GOLDT=new THREE.Color(1.25,1.02,.6),P2T=new THREE.Col
 function syncSwords(){
   let n=0,g=0;const put=(o,tint,gc,gs)=>{if(n>=360||!o.visible)return;o.updateMatrix();swordIM.setMatrixAt(n,o.matrix);swordIM.setColorAt(n,tint||IC.setRGB(1,1,1));n++;
     if(gc&&g<GL_MAX){glPos[g*3]=o.position.x;glPos[g*3+1]=o.position.y;glPos[g*3+2]=o.position.z;glCol[g*3]=gc.r*gs;glCol[g*3+1]=gc.g*gs;glCol[g*3+2]=gc.b*gs;g++}};
-  for(const s of S.sw)put(s.o,null,s.glow.material.color,1);
+  const sh=gesture()==='rest';for(const s of S.sw){if(!sh)s.sheath=false;if(!s.sheath)put(s.o,null,s.glow.material.color,1)}
   if(S.duo&&S.sw2)for(const s of S.sw2)put(s.o,P2T,P2G,1);
   if(S.ult)for(const p of S.ult.ph)if(p.st<2)put(p.o,GOLDT,p.o.userData.gl.material.color,1.2);
   for(const t of S.tmp)if(t.o.userData.px)put(t.o,GOLDT,t.o.userData.gl.material.color,1);
   swordIM.count=n;swordIM.instanceMatrix.needsUpdate=true;if(swordIM.instanceColor)swordIM.instanceColor.needsUpdate=true;
   glGeo.setDrawRange(0,g);glGeo.attributes.position.needsUpdate=true;glGeo.attributes.color.needsUpdate=true;
-  let t=0;for(const s of S.sw){if(t>=TR_MAX)break;const tp=s.tp;for(let j=0;j<TR_N-1;j++){const k=((t*(TR_N-1)+j)*2)*3;trPos[k]=tp[j*3];trPos[k+1]=tp[j*3+1];trPos[k+2]=tp[j*3+2];trPos[k+3]=tp[j*3+3];trPos[k+4]=tp[j*3+4];trPos[k+5]=tp[j*3+5]}t++}
+  let t=0;for(const s of S.sw){if(t>=TR_MAX)break;if(s.sheath)continue;const tp=s.tp;for(let j=0;j<TR_N-1;j++){const k=((t*(TR_N-1)+j)*2)*3;trPos[k]=tp[j*3];trPos[k+1]=tp[j*3+1];trPos[k+2]=tp[j*3+2];trPos[k+3]=tp[j*3+3];trPos[k+4]=tp[j*3+4];trPos[k+5]=tp[j*3+5]}t++}
   trGeo.setDrawRange(0,t*(TR_N-1)*2);trGeo.attributes.position.needsUpdate=true;
 }
 $('bCam').textContent='開啟鏡頭 · 手勢御劍';$('bCam').disabled=false;$('bPtr').disabled=false;
@@ -938,7 +938,7 @@ function drawCam(){
   if(marks)row(h-32,'主手',hand.g,hand.fl,'#bfe9ff');else{camX.fillStyle='#000a';camX.fillRect(0,h-32,w,30);camX.fillStyle='#ffb4a8';camX.font='700 19px "Noto Serif TC",serif';camX.fillText('沒偵測到手',8,h-10)}
   if(marks2)row(h-64,'第二手',hand2.g,hand2.fl,'#ffd36a');
 }
-function gesture(){if(input==='pointer'){if(hand.shieldHold)return 'open';if(hand.hold&&S.gauge>=100&&hand.holdMove<24)return 'fist';return 'point'}return hand.g}
+function gesture(){if(window.__g)return window.__g;if(input==='pointer'){if(hand.shieldHold)return 'open';if(hand.hold&&S.gauge>=100&&hand.holdMove<24)return 'fist';return 'point'}return hand.g}
 
 /* ================= swipe ================= */
 const SW={hist:[],arm:true,cd:0},SW2={hist:[],arm:true,cd:0};
@@ -1228,7 +1228,7 @@ function updateSwords(dt,g,frozen){
     }
     else if(mode.k==='sw'){const q=clamp(mode.t/mode.dur*1.1-(i%6)*.03,0,1),pr=q<.5?q*2:2-q*2,x=(-mode.dir*5+mode.dir*10*pr)*slotK;T=tA.set(x,.8+(i%3)*.45,-3.4-(i%5)/5*4);K=260;D=24;maxV=70}
     else if(g==='open'&&mode.k!=='sl'){s.st='form';const a=ph+S.t*4.5,R=1+Math.min(n,40)*.016;T=tA.set(Math.cos(a)*R*1.5*slotK,1.4+Math.sin(a)*R*.85,-2.6);K=80;D=10;face=tB.set(Math.cos(a+1.57),Math.sin(a+1.57),0)}
-    else if(g==='rest'&&mode.k!=='sl'&&!S.fireT){s.st='form';const k2=i%2?1:-1,j2=Math.floor(i/2),a=S.t*1.2+ph;T=tA.set(k2*(.75+j2*.05)*slotK,.85+(j2%6)*.09+Math.sin(a)*.03,-1.5-(j2%4)*.12);K=40;D=9;maxV=16;face=tB.set(0,1,0)}
+    else if(g==='rest'&&mode.k!=='sl'&&!S.fireT){s.st='form';T=tA.set(.35+(i%3)*.06,1.75+(i%4)*.04,.9);K=60;D=11;maxV=26;face=tB.set(0,1,-.4);s.sheath=s.p.z>.2}
     else if(g==='fist'&&mode.k!=='sl'){s.st='form';const a=ph+S.t*8,R=.2+n*.008;T=tA.set(formC.x+Math.cos(a)*R,formC.y+Math.sin(a)*R,formC.z);K=80;D=10;maxV=20;face=tB.set(0,1,0)}
     else if(mode.k==='sl'){const pr=clamp(mode.t/mode.dur*1.3-(i%8)*.04,0,1),x=(-mode.dir*4.6+mode.dir*9.2*pr)*slotK;T=tA.set(x,mode.y+((i%3)-1)*.22,-3.6-(i%4)*.85);K=260;D=26;maxV=60}
     else{
