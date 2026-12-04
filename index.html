@@ -54,6 +54,7 @@ body.duo #ret2{border-color:#ff5a3a}body.duo #ret2 span{color:#ff8a6a}
 .sk.lock{opacity:.35}
 .sk.ready{border-color:var(--gold);box-shadow:0 0 16px #ffd36a99}
 .sk .cd{position:absolute;inset:0;background:conic-gradient(#000b var(--p,0%),transparent 0);pointer-events:none}
+#grdw{position:relative;width:min(320px,70vw);height:5px;background:#0009;border-radius:3px;margin:0 auto 4px;border:1px solid #9fdcff33}#grd{height:100%;width:100%;background:linear-gradient(90deg,#5aa8ff,#9fdcff);transition:width .1s}#grdw.low #grd{background:linear-gradient(90deg,#ff9a3a,#ffd36a)}#grdw.broken #grd{background:#d7372b}#grdl{position:absolute;left:0;top:-15px;font-size:11px;opacity:.75;white-space:nowrap}#grdw.broken #grdl{color:#ff6a5a;opacity:1}
 #hpw{width:min(320px,70vw);height:8px;background:#0009;border-radius:4px;overflow:hidden;border:1px solid #efe6d233}
 #hp{height:100%;width:100%;background:linear-gradient(90deg,#d7372b,#efe6d2);transition:width .15s}
 #ret{position:fixed;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;pointer-events:none;display:none;z-index:7}
@@ -145,6 +146,7 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:2px}
   <div id="ultw"><span id="ultl">劍意</span><div><i id="ult"></i></div></div>
   <div id="skills2"></div>
   <div id="skills"></div>
+  <div id="grdw"><div id="grd"></div><span id="grdl">護體真氣</span></div>
   <div id="hpw"><div id="hp"></div></div>
 </div>
 <div id="flash"></div><div id="healfx"></div><div id="white"></div><div id="gold"></div>
@@ -582,7 +584,7 @@ function addSword(){
 function clearAll(){if(!S.sw)return;for(const p of S.props||[])scene.remove(p.o);for(const s of S.sw)scene.remove(s.o,s.trail);for(const e of S.en)scene.remove(e.o);for(const d of S.darts)scene.remove(d.o);for(const w of S.waves)scene.remove(w.o);if(S.giant)scene.remove(S.giant.o);if(S.ult)S.ult.ph.forEach(p=>scene.remove(p.o));if(S.tmp)S.tmp.forEach(t=>scene.remove(t.o));if(typeof bell!=='undefined')bell.visible=false}
 function reset(){
   clearAll();
-  Object.assign(S,{sw2:[],mode2:null,kills2:0,src:1,charge2:0,on:false,sw:[],en:[],props:[],darts:[],waves:[],lvl:1,xp:0,hp:100,maxHp:100,score:0,t:0,wave:0,phase:'travel',phaseT:2.2,queue:[],charge:0,gauge:0,fireT:0,world:0,shake:0,cool:{},mode:{k:null,t:0},target:null,giant:null,ult:null,choosing:false,pending:0,shieldSince:-9,sk:{jz:1,ht:1,wj:1,yu:0,sw:0,fx:0,more:0,len:0,vit:0,jzz:0,bf:0,psh:0,sl2:0,tj:0},tips:{},bell:0,dualT:0,tmp:[],combo:0,comboT:0,maxCombo:0,kills:0,perfects:0,relics:[],pendingRelic:0,mod:null,waveHurt:false,newAch:[],dif:DIFF[META.diff]});
+  Object.assign(S,{guard:undefined,gbT:0,grdIdle:0,sw2:[],mode2:null,kills2:0,src:1,charge2:0,on:false,sw:[],en:[],props:[],darts:[],waves:[],lvl:1,xp:0,hp:100,maxHp:100,score:0,t:0,wave:0,phase:'travel',phaseT:2.2,queue:[],charge:0,gauge:0,fireT:0,world:0,shake:0,cool:{},mode:{k:null,t:0},target:null,giant:null,ult:null,choosing:false,pending:0,shieldSince:-9,sk:{jz:1,ht:1,wj:1,yu:0,sw:0,fx:0,more:0,len:0,vit:0,jzz:0,bf:0,psh:0,sl2:0,tj:0},tips:{},bell:0,dualT:0,tmp:[],combo:0,comboT:0,maxCombo:0,kills:0,perfects:0,relics:[],pendingRelic:0,mod:null,waveHurt:false,newAch:[],dif:DIFF[META.diff]});
   for(let i=0;i<3;i++)addSword();spawnProp('jar',-15,-1);hud();
 }
 
@@ -615,7 +617,7 @@ function spawn(type,lead,opt){
 const TUT=[
  {k:'sl',t:'御劍斬',cam:'手掌左右快速一揮，飛劍跟著橫斬。斬三次。',ptr:'按住畫面左右快速拖曳（或鍵盤 ← →）。斬三次。',need:3},
  {k:'fire',t:'劍指',cam:'食指和中指併攏往前指，飛劍朝準心連射。',ptr:'點一下畫面，飛劍朝那一點射出（或按 W）。',need:1.4},
- {k:'parry',t:'護體格擋',cam:'敵人舉刀、頭上出現紅色「!」時，張開手掌。擋下兩刀。',ptr:'敵人舉刀、頭上出現紅色「!」時，按住「護體」鈕、空白鍵或右鍵。擋下兩刀。',need:2}];
+ {k:'parry',t:'護體格擋',cam:'敵人舉刀、頭上出現紅色「!」時張開手掌。張掌會耗「護體真氣」，刀落前一瞬才張開＝完美格擋，不耗真氣。擋下兩刀。',ptr:'敵人舉刀、頭上出現紅色「!」時按住「護體」。按住會耗「護體真氣」，刀落前一瞬才按＝完美格擋，不耗真氣。擋下兩刀。',need:2}];
 function tutDummies(){const live=S.en.filter(e=>e.dummy&&!e.dead).length;for(let i=live;i<3;i++){spawn('grunt');const e=S.en[S.en.length-1];e.dummy=true;e.st='ready';e.stT=1e9;e.o.position.set([-2.2,0,2.2][i],0,-7.5-Math.random());if(e.mix)playClip(e,'idle',0)}}
 function startTut(){S.phase='tut';S.tut={i:0,n:0,t:0};tutDummies();$('tut').style.display='block';tutShow()}
 function tutShow(){const st=TUT[S.tut.i];$('tutS').textContent=`教學 ${S.tut.i+1} / ${TUT.length}`;$('tutT').textContent=st.t;$('tutD').textContent=input==='camera'?st.cam:st.ptr;$('tutB').style.width='0%'}
@@ -691,11 +693,21 @@ function kill(e){
 function gain(v){S.gauge=Math.min(100,S.gauge+v*(1+.15*(S.sk.wj-1))*(1+Math.min(S.combo,50)*.01)*(S.relics.includes('heaven')?1.5:1))}
 function gainXp(v){v*=1+.15*upL('xp');S.xp+=v;while(S.xp>=need()){S.xp-=need();S.lvl++;if(S.sw.length<60)addSword();S.pending++;sfx.lvl()}hud()}
 function hurt(d){if(!S.on)return;S.chDmg=(S.chDmg||0)+d;if(S.combo>=10)floatText(tB.set(0,1.6,-2),'連擊中斷','#ff6a5a');S.combo=0;S.waveHurt=true;S.hp-=d;S.shake=.4;sfx.hurt();flashEl('flash',1);if(S.hp<=0)gameOver();hud()}
-function shieldOn(){return (gesture()==='open'&&!S.mode.k||S.duo&&hp2.on&&hp2.g==='open'&&!S.mode2)&&!S.ult}
+function shieldOn(){return !(S.gbT>0)&&(gesture()==='open'&&!S.mode.k||S.duo&&hp2.on&&hp2.g==='open'&&!S.mode2)&&!S.ult}
+function guardMax(){return 100+10*(S.sk.ht-1)}
+function guardCost(c){return c*(S.assist?.5:1)*Math.max(.6,1-.1*(S.sk.ht-1))}
+function spendGuard(c){S.guard=Math.max(0,(S.guard??guardMax())-guardCost(c));if(S.guard<=0)guardBreak()}
+function guardBreak(){if(S.gbT>0)return;S.gbT=1.8;S.guard=0;S.shake=.5;floatText(tB.set(0,1.6,-2),'破防！','#ff6a5a');sfx.hurt();flashEl('flash',.5);
+  if(!S.tips.gb){S.tips.gb=1;hint('護體真氣耗盡會破防！看準刀落的瞬間才張掌＝完美格擋，不耗真氣',3600)}}
+function chip(d){if(!S.on||d<=0)return;S.hp-=d;S.chDmg=(S.chDmg||0)+d;floatText(tA.set(0,1.2,-1.5),'-'+Math.round(d),'#ffb08a');if(S.hp<=0)gameOver();hud()}
+function guardTick(dt){const mx=guardMax();if(S.guard===undefined)S.guard=mx;if(S.gbT>0){S.gbT-=dt;if(S.gbT<=0)S.guard=mx*.35}
+  const holding=shieldOn();if(holding){S.guard-=guardCost(9)*dt;S.grdIdle=0;if(S.guard<=0)guardBreak()}else{S.grdIdle=(S.grdIdle||0)+dt;if(S.grdIdle>.6&&!(S.gbT>0))S.guard=Math.min(mx,S.guard+22*(1+.2*(S.sk.ht-1))*dt)}
+  const w=$('grdw');if(w){$('grd').style.width=Math.max(0,S.guard/mx*100)+'%';w.classList.toggle('low',S.guard<mx*.3);w.classList.toggle('broken',S.gbT>0);$('grdl').textContent=S.gbT>0?'破防中':'護體真氣'}}
 function parry(e){
   const perfect=S.bell<=0&&S.t-S.shieldSince<.35,ht=S.sk.ht,c=ecen(e,V());if(S.tut&&TUT[S.tut.i].k==='parry')S.tut.n++;
-  const dmg=3*(1+.8*ht)*lvMul()*(perfect?2:1)*(S.relics.includes('thorn')?2:1);if(perfect){slowmo(.25,.45);S.perfects++;if(S.perfects>=20)unlock('parry20')}
-  e.st='stagger';e.stT=perfect?2:1.3;if(e.type!=='boss')e.o.position.z-=.9;
+  const dmg=3*(1+.8*ht)*lvMul()*(perfect?2:.5)*(S.relics.includes('thorn')?2:1);if(perfect){slowmo(.25,.45);S.perfects++;if(S.perfects>=20)unlock('parry20')}
+  if(S.bell<=0){if(perfect)S.guard=Math.min(guardMax(),(S.guard||0)+10);else{const heavy=e.type==='brute'||e.type==='boss'||e.slamNow;spendGuard(heavy?30:18);chip(e.dmg*(heavy?.35:.25))}}
+  e.st='stagger';e.stT=perfect?2:.8;if(e.type!=='boss')e.o.position.z-=.9;
   spark.burst(c.set(c.x,1.3*e.T.s,c.z+.4),perfect?50:24,C_GOLD,perfect?7:4,.5);
   perfect?sfx.perfect():sfx.block();
   floatText(c,perfect?'完美格擋！':'格擋','#ffd36a');gain(perfect?18:10);
@@ -1091,7 +1103,7 @@ function update(dt){
   updateProps(dt,W);
   for(let i=0;i<FF;i++){ffPos[i*3+2]+=W*dt;ffPos[i*3+1]+=Math.sin(S.t+i)*dt*.2;if(ffPos[i*3+2]>10)ffPos[i*3+2]-=SPAN}ffGeo.attributes.position.needsUpdate=true;
   S.target=pickTarget();
-  const sOn=shieldOn()||S.bell>0,frozen=!!(S.ult&&S.ult.t<2.4);
+  guardTick(dt);const sOn=shieldOn()||S.bell>0,frozen=!!(S.ult&&S.ult.t<2.4);
   // enemies
   const maxAtk=Math.min(3+S.dif.atk,1+Math.floor(S.wave/4)+S.dif.atk);let atk=S.en.filter(e=>!e.dead&&(e.st==='windup'||e.st==='slash')).length;
   for(const e of S.en){
@@ -1147,11 +1159,11 @@ function update(dt){
   // darts & boss waves
   for(const d of S.darts){if(d.dead)continue;d.o.position.addScaledVector(d.v,dt);
     if(d.back){if(d.src&&!d.src.dead&&d.o.position.distanceTo(ecen(d.src,tA))<.6){d.dead=true;damage(d.src,6*lvMul(),tA,C_GOLD)}if(d.o.position.z<-30)d.dead=true;continue}
-    if(sOn&&d.o.position.z>-1.6){if((S.sk.ht>=3||S.relics.includes('thorn'))&&d.src){d.back=true;d.v.multiplyScalar(-1.6);floatText(d.o.position,'反彈','#ffd36a')}else{d.dead=true;floatText(d.o.position,'擋','#ffd36a')}spark.burst(d.o.position,8,C_GOLD,3,.3);sfx.block();gain(4)}
+    if(sOn&&d.o.position.z>-1.6){if(S.bell<=0&&S.t-S.shieldSince>=.35)spendGuard(5);if((S.sk.ht>=3||S.relics.includes('thorn'))&&d.src){d.back=true;d.v.multiplyScalar(-1.6);floatText(d.o.position,'反彈','#ffd36a')}else{d.dead=true;floatText(d.o.position,'擋','#ffd36a')}spark.burst(d.o.position,8,C_GOLD,3,.3);sfx.block();gain(4)}
     else if(d.o.position.z>-.3){d.dead=true;hurt(d.dmg)}}
   S.darts=S.darts.filter(d=>{if(d.dead)scene.remove(d.o);return !d.dead});
   for(const w of S.waves){if(w.dead)continue;w.o.position.z+=9*dt;w.o.rotation.z+=dt*2;
-    if(w.o.position.z>-1.8){w.dead=true;if(sOn){spark.burst(w.o.position,30,C_GOLD,5,.5);sfx.block();floatText(w.o.position,'擋！','#ffd36a');gain(10)}else hurt(w.dmg||14)}}
+    if(w.o.position.z>-1.8){w.dead=true;if(sOn){const pf=S.bell>0||S.t-S.shieldSince<.35;if(!pf){spendGuard(w.slam?40:26);chip((w.dmg||14)*.3)}spark.burst(w.o.position,30,C_GOLD,5,.5);sfx.block();floatText(w.o.position,pf?'完美！':'擋！','#ffd36a');gain(pf?14:8)}else hurt(w.dmg||14)}}
   S.waves=S.waves.filter(w=>{if(w.dead)scene.remove(w.o);return !w.dead});
   spark.update(dt,W,.95);ink.update(dt,W,0);
   if(input==='camera'){const nh=S.t-hand.lastSeen>1;if(nh!==S.noHand){S.noHand=nh;hint(nh?'請將手舉到鏡頭前':'')}}
@@ -1234,7 +1246,7 @@ function updateUlt(dt){
 const dartGeo=new THREE.ConeGeometry(.05,.4,4);dartGeo.rotateX(Math.PI/2);const dartMat=new THREE.MeshStandardMaterial({color:0xd8dde6,metalness:.9,roughness:.3,emissive:0x664422});
 function throwDart(e,spread){e.shootT=.35;if(spread===undefined&&e.type==='archer'&&!e.lead){e.shots=(e.shots||0)+1;if(e.shots%3===0){throwDart(e,-1);throwDart(e,1);if(!S.tips.volley){S.tips.volley=1;hint('弓手每第三發會「連弩」三支齊射，張掌一次全擋',2800)}}}const o=new THREE.Mesh(dartGeo,dartMat);o.position.set(e.o.position.x+.3,1.3*(e.T.s>1.5?1.4:1),e.o.position.z+.4);const v=new THREE.Vector3(rnd(-.3,.3)+(spread||0)*.9,1.45,0).sub(o.position).normalize().multiplyScalar(11);o.lookAt(o.position.clone().add(v));scene.add(o);sfx.dart();S.darts.push({o,v,src:e,dmg:6*(1+S.wave*.04)})}
 const waveGeo=new THREE.TorusGeometry(1.3,.12,6,24,Math.PI*1.1),waveMat=new THREE.MeshBasicMaterial({color:0xff3a22,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false});
-function bossWave(e,dx,slam){e.castT=.45;const o=new THREE.Mesh(waveGeo,slam?slamMat:waveMat);o.position.set(e.o.position.x+(dx||0),slam?.7:1.5,e.o.position.z+1.2);if(slam){o.scale.set(1.5,.7,1);S.shake=Math.max(S.shake,.8);ink.burst(tA.set(e.o.position.x,.2,e.o.position.z+1),24,C_INK,4,.6)}scene.add(o);S.waves.push({o,dmg:slam?e.dmg*1.3:14});sfx.warn()}
+function bossWave(e,dx,slam){e.castT=.45;const o=new THREE.Mesh(waveGeo,slam?slamMat:waveMat);o.position.set(e.o.position.x+(dx||0),slam?.7:1.5,e.o.position.z+1.2);if(slam){o.scale.set(1.5,.7,1);S.shake=Math.max(S.shake,.8);ink.burst(tA.set(e.o.position.x,.2,e.o.position.z+1),24,C_INK,4,.6)}scene.add(o);S.waves.push({o,dmg:slam?e.dmg*1.3:14,slam:!!slam});sfx.warn()}
 const slamMat=new THREE.MeshBasicMaterial({color:0xffb020,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});
 
 /* ================= HUD per frame ================= */
