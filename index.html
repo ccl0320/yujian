@@ -86,6 +86,7 @@ body.cinema .hud,body.cinema #bottom,body.cinema #ban{opacity:0;transition:opaci
 .chs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 10px}
 .chs button{font:700 14px "Noto Serif TC",serif;min-height:50px;border-radius:10px;border:1px solid #efe6d255;background:transparent;color:var(--paper);cursor:pointer;line-height:1.25;padding:4px}
 .chs button small{display:block;font-size:11px;font-weight:500;opacity:.7}.chs button[aria-pressed=true]{border-color:var(--gold);background:#ffd36a22;color:var(--gold)}.chs button:disabled{opacity:.3;cursor:default}
+#shopList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px;text-align:left}#shopList .up{border:1px solid #efe6d233;border-radius:10px;padding:10px 12px}#shopList .up b{font-size:17px}#shopList .up small{display:block;opacity:.75;font-size:12px;margin:3px 0 7px}#shopList .up .lv{float:right;color:var(--gold);font-size:12px}#shopList .up button{width:100%;font:700 14px 'Noto Serif TC',serif;min-height:36px;border-radius:8px;border:1px solid var(--gold);background:#ffd36a18;color:var(--gold);cursor:pointer}#shopList .up button:disabled{opacity:.35;cursor:default}@media(max-width:480px){#shopList{grid-template-columns:1fr}}
 #story{z-index:6}#story .card{max-width:520px}#stL{text-align:left;margin:14px 4px 18px;font-size:17px;line-height:1.85;min-height:120px}#stL p{margin:0 0 10px;opacity:0;transform:translateY(6px);transition:opacity .9s,transform .9s}#stL p.on{opacity:1;transform:none}#stL p.q{color:var(--gold);padding-left:10px;border-left:2px solid var(--gold)}
 button.dwell .fill{display:block;height:3px;background:var(--gold);width:0;margin-top:4px;border-radius:2px}#stats2{font-size:13px;opacity:.75;margin-top:-6px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 10px}
@@ -156,7 +157,7 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:2px}
   <div class="card">
     <h1>御劍</h1>
     <div class="seal">竹林夜行</div>
-    <p class="lead">師父遇害，你背著劍匣闖向魔尊殿。故事分五章，每章三波、章末有首領；打完一章可以休息，下次從下一章接著打。左右揮手讓飛劍橫斬，敵人舉刀時張掌格擋。</p>
+    <p class="lead">師父遇害，你背著劍匣闖向魔尊殿。故事分五章，每章五波（含伏兵、限時求生等特殊波）、章末有首領；打完一章可以休息，下次從下一章接著打。擊敗敵人累積劍魂，可永久修煉；通關後開放二周目，五章全三星還有外傳。左右揮手讓飛劍橫斬，敵人舉刀時張掌格擋。</p>
     <details class="more"><summary>招式一覽（單手 7 招、雙手 5 招）</summary>
     <table>
       <tr><td>御劍斬</td><td>手左右一揮，飛劍跟著橫斬整排敵人，手的高低決定斬的高度</td><td>初始</td></tr>
@@ -175,9 +176,11 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:2px}
     </table>
     <button class="b" id="bTutAgain" style="margin-top:8px">下次進第一章時重看手勢教學</button>
     </details>
+    <div class="seg" id="ngSeg" hidden style="grid-template-columns:1fr 1fr"><button data-n="0">一周目<small>標準故事</small></button><button data-n="1">二周目<small>敵強 60%・首領多一招・劍魂 ×1.5</small></button></div>
     <div class="chs" id="chap"></div>
     <div class="seg" id="diff"><button data-d="0">江湖<small>標準</small></button><button data-d="1">宗師<small>敵強 · 分 ×1.5</small></button><button data-d="2">魔境<small>極難 · 分 ×2.2</small></button></div>
     <div class="stats" id="stats"></div>
+    <button class="b" id="bShop">劍魂修煉</button>
     <details class="more"><summary>成就與江湖異聞</summary><div class="ach" id="achs"></div>
       <p style="margin:4px 0;opacity:.8">第 3 波起會出現精英怪（金甲、疾風、嗜血），波次有機會出現異象（濃霧、血月、伏兵、疾風、寶藏、精英潮）。每擊敗一個魔頭可選一本祕笈。敵人各有能力：刺客會「疾步」突進、壯漢舉斧時「霸體」減傷、弓手每三發「連弩」齊射；故事模式的五個首領各有絕招。不受傷持續命中會累積連擊，提高得分與劍意。</p></details>
     <button class="b pri" id="bCam" disabled>載入模型中…</button>
@@ -187,6 +190,14 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:2px}
   </div>
 </div>
 <div id="say"></div><div id="tut"><small id="tutS"></small><b id="tutT"></b><p id="tutD"></p><div class="bar"><i id="tutB"></i></div><button id="tutSkip">跳過教學</button></div><div id="cine"><div><small id="cineT"></small><b id="cineN"></b><i id="cineL"></i></div></div>
+<div class="ov" id="shop" hidden>
+  <div class="card">
+    <h1 style="font-size:34px;margin-bottom:0">劍魂修煉</h1>
+    <p class="lead" id="shopSoul"></p>
+    <div id="shopList"></div>
+    <button class="b pri" id="bShopClose">回到選單</button>
+  </div>
+</div>
 <div class="ov" id="pause" hidden>
   <div class="card">
     <h1 style="font-size:38px">暫停</h1>
@@ -230,7 +241,10 @@ const $=id=>document.getElementById(id),TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()
 const V=()=>new THREE.Vector3();
 addEventListener('error',e=>{$('msg').textContent='錯誤：'+e.message});
 let best=0;try{best=+localStorage.getItem('yujian3d-best')||0}catch(e){}
-const META={runs:0,kills:0,bestWave:0,bestCombo:0,ach:[],diff:0,chap:0,sel:0,snap:{},done:0,stars:{},deaths:{},assist:{},tut:0};try{Object.assign(META,JSON.parse(localStorage.getItem('yujian3d-meta')||'{}'))}catch(e){}
+const META={runs:0,kills:0,bestWave:0,bestCombo:0,ach:[],diff:0,done:0,tut:0,soul:0,up:{},ng:0,ngOn:0,ngDone:0,secret:0};try{Object.assign(META,JSON.parse(localStorage.getItem('yujian3d-meta')||'{}'))}catch(e){}
+const newProf=()=>({chap:0,sel:0,snap:{},stars:{},deaths:{},assist:{}});
+if(!META.p1){META.p1=newProf();for(const k of ['chap','sel','snap','stars','deaths','assist'])if(META[k]!==undefined){META.p1[k]=META[k];delete META[k]}}if(!META.p2)META.p2=newProf();
+const P=()=>META.ngOn?META.p2:META.p1;
 function saveMeta(){try{localStorage.setItem('yujian3d-meta',JSON.stringify(META))}catch(e){}}
 /* ================= story chapters ================= */
 const NUM='一二三四五';const W_=(o)=>Object.entries(o).flatMap(([t,n])=>Array(n).fill(t));
@@ -246,9 +260,22 @@ const CH=[
  {t:'魔尊殿',sub:'決戰',mods:['blood'],waves:[W_({grunt:5,brute:3,archer:3}),W_({grunt:4,brute:3,archer:4}),[...W_({grunt:3,archer:2}),{type:'boss',lead:{name:'血煞魔尊',hp:1.35,s:1.05,ab:['fan5','double'],at:[{f:.6,fx:'rage',list:['brute','archer'],say:'血月狂怒！刀氣成雙',line:'血月之下，我不死！'},{f:.3,fx:'clone',say:'萬魔分身',line:'萬魔，聽令！'}],title:'血煞宮主',line:'交出劍匣，我讓你當我的影子。',dl:'不可能……區區一個弟子……',tip:'血煞魔尊：刀氣、扇形血雨、連斬；狂怒後刀氣成雙，最後還會分身'}}]],
   intro:['影門門主揭下面罩——竟是十年前叛出師門的大師兄。','他倒在石階上，聲音很輕：「師父……從沒怪過我吧。」','殿門開了。血煞魔尊坐在白骨王座上，等著你的劍匣。','「不在劍多，在心不亂。」你深吸一口氣，走了進去。']}
 ];
+const SPW=[[{sp:'swarm'},{sp:'ambush'}],[{sp:'elite'},{sp:'survive',dur:30}],[{sp:'volley'},{sp:'ambush'}],[{sp:'elite'},{sp:'survive',dur:35}],[{sp:'survive',dur:40},{sp:'elite'}]];
+CH.forEach((c,i)=>{const w=c.waves;c.waves=[w[0],SPW[i][0],w[1],SPW[i][1],w[2]]});
+const MAIN=5;
+CH.push({t:'心魔',sub:'外傳',secret:1,theme:0,music:4,mods:['fog','blood'],waves:[W_({grunt:4,brute:2,archer:2}),{sp:'elite'},{sp:'survive',dur:35},[...W_({grunt:2,archer:2}),{type:'grunt',lead:{name:'青崖心魔',m:'master',hp:30,s:1.3,tint:[.04,.16,.34],ab:['blink','double','fan5'],
+  at:[{f:.75,fx:'clone',say:'心魔分身',line:'你的劍，是我教的。'},{f:.5,fx:'rage',list:['brute','archer'],say:'心魔狂怒',line:'心亂了，劍就亂了。'},{f:.25,fx:'clone',say:'萬象歸一',line:'讓為師看看，你的心定不定。'}],
+  title:'青崖子 · 心魔',line:'徒兒，拔劍吧。',dl:'……好。御劍門，交給你了。',tip:'青崖心魔：瞬身連斬、五發劍雨、三次變招；記住，心不亂'}}]],
+  intro:['回到青崖山的第七個夜裡，劍匣又亮了。','匣中走出一道熟悉的身影——是師父。','不，是師父封在劍裡的一縷心念。「讓為師，最後考你一次。」','竹林起霧，月色轉紅。']});
+const SECRET_END=['心魔散去前，師父笑了。','「不在劍多，在心不亂。你做到了。」','劍匣緩緩闔上，從此再沒有發過光。','而你的劍，再也不會亂。'];
+const chLabel=i=>i<MAIN?`第${NUM[i]}章`:'外傳';
+const allStars=()=>[0,1,2,3,4].every(i=>(META.p1.stars[i]||0)>=3||(META.p2.stars[i]||0)>=3);
+const UPG=[{k:'sw',n:'劍胚',d:l=>`開局多 ${l} 柄飛劍`,c:[60,120,200]},{k:'hp',n:'淬體',d:l=>`氣血上限 +${l*15}`,c:[50,100,160,240]},{k:'dmg',n:'劍意',d:l=>`所有傷害 +${l*6}%`,c:[60,110,170,240,320]},
+ {k:'xp',n:'悟性',d:l=>`修為獲得 +${l*15}%`,c:[70,140,220]},{k:'heal',n:'吐納',d:l=>`每清一波多回 ${l*4} 氣血`,c:[50,100,160]},{k:'card',n:'起手式',d:()=>'開局先選一門功法',c:[150]},{k:'relic',n:'祕笈傳承',d:()=>'開局隨機獲得一本祕笈',c:[260]}];
+const upL=k=>META.up[k]||0;
 const ENDING=['魔尊倒下的那一刻，劍匣自己開了。','萬柄飛劍沖天而起，在血月下排成一道銀河，然後一柄一柄落回匣中。','最後落下的是「歸宗」。劍身上刻著師父的字：心定。','你回到青崖山，把劍插在師父墳前。','御劍門，還在。'];
 const DIFF=[{n:'江湖',hp:1,dmg:1,wind:1,score:1,atk:0},{n:'宗師',hp:1.5,dmg:1.3,wind:.9,score:1.5,atk:1},{n:'魔境',hp:2.2,dmg:1.6,wind:.8,score:2.2,atk:1}];
-const ACH=[['story','御劍歸山','通關故事模式'],['w5','初出茅廬','到達第 5 波'],['w10','江湖新秀','到達第 10 波'],['w20','一代宗師','到達第 20 波'],['boss','斬魔','擊敗魔頭'],['combo50','行雲流水','連擊 50'],
+const ACH=[['story','御劍歸山','通關故事模式'],['ng','再入江湖','通關二周目'],['secret','心定','擊敗青崖心魔'],['w5','初出茅廬','到達第 5 波'],['w10','江湖新秀','到達第 10 波'],['w20','一代宗師','到達第 20 波'],['boss','斬魔','擊敗魔頭'],['combo50','行雲流水','連擊 50'],
   ['parry20','銅牆鐵壁','單局完美格擋 20 次'],['kill150','百人斬','單局擊殺 150'],['nohit','毫髮無傷','第 3 波後無傷清完一波'],['relic3','博覽祕笈','單局取得 3 本祕笈'],['hard10','魔境行者','宗師以上到第 10 波']];
 
 /* ================= scene ================= */
@@ -531,12 +558,12 @@ const CD={yu:l=>9-l,sw:l=>8-.8*l,fx:l=>18-2*l,jzz:l=>22-2*l,bf:l=>12-l,psh:l=>14
 const S={};
 const hand={x:innerWidth/2,y:innerHeight*.45,tx:innerWidth/2,ty:innerHeight*.45,g:'point',lastSeen:0,vx:0,hold:false,holdMove:0,downAt:0,shieldHold:false};
 let input='pointer';
-const need=()=>4+S.lvl*3,lvMul=()=>1+.12*S.sk.len,swLen=()=>1.25*(1+.2*S.sk.len);
+const need=()=>4+S.lvl*3,lvMul=()=>(1+.12*S.sk.len)*(1+.06*upL('dmg')),swLen=()=>1.25*(1+.2*S.sk.len);
 function banner(t,sub,ms){const b=$('ban');b.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}b.style.opacity=1;clearTimeout(banner.h);banner.h=setTimeout(()=>b.style.opacity=0,ms||(sub?2400:1300))}
 function hint(t,ms){const h=$('hint');h.textContent=t;h.style.opacity=t?1:0;clearTimeout(hint.h);if(t&&ms)hint.h=setTimeout(()=>h.style.opacity=0,ms)}
 function flashEl(id,o){const e=$(id);e.style.transition='none';e.style.opacity=o;requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transition='opacity .5s';e.style.opacity=0}))}
 function hud(){const cb=$('combo');if(S.combo>=5){cb.style.opacity=1;$('cbn').textContent=S.combo}else cb.style.opacity=0;
-  $('relics').textContent=S.relics.length?'祕笈：'+S.relics.map(k=>RELICS[k].n).join('、'):'';$('lv').innerHTML=`第 <b>${S.lvl}</b> 重`;$('xpb').style.width=(S.xp/need()*100)+'%';$('sw').textContent=`飛劍 × ${S.sw.length}　劍氣 ${lvMul().toFixed(2)}`;$('sc').textContent=S.score+' 分';$('hs').textContent='最高 '+Math.max(best,S.score);$('wv').textContent=S.story&&S.ch<CH.length?`第${NUM[S.ch]}章 · ${Math.min(S.cw+1,CH[S.ch].waves.length)}/${CH[S.ch].waves.length}`:S.phase==='travel'?'前進中…':`第 ${S.wave} 波`;$('hp').style.width=Math.max(0,S.hp/S.maxHp*100)+'%';$('ult').style.width=S.gauge+'%';$('ultw').classList.toggle('full',S.gauge>=100);$('ultl').textContent=S.gauge>=100?'萬劍歸宗 就緒':'劍意'}
+  $('relics').textContent=S.relics.length?'祕笈：'+S.relics.map(k=>RELICS[k].n).join('、'):'';$('lv').innerHTML=`第 <b>${S.lvl}</b> 重`;$('xpb').style.width=(S.xp/need()*100)+'%';$('sw').textContent=`飛劍 × ${S.sw.length}　劍氣 ${lvMul().toFixed(2)}`;$('sc').textContent=S.score+' 分';$('hs').textContent='最高 '+Math.max(best,S.score);$('wv').textContent=S.story&&S.ch<CH.length?`${chLabel(S.ch)} · ${Math.min(S.cw+1,CH[S.ch].waves.length)}/${CH[S.ch].waves.length}`:S.phase==='travel'?'前進中…':`第 ${S.wave} 波`;$('hp').style.width=Math.max(0,S.hp/S.maxHp*100)+'%';$('ult').style.width=S.gauge+'%';$('ultw').classList.toggle('full',S.gauge>=100);$('ultl').textContent=S.gauge>=100?'萬劍歸宗 就緒':'劍意'}
 
 function makeSword(){
   const o=new THREE.Object3D(),glow={material:{color:new THREE.Color(0x8fd3ff)},scale:{setScalar(){}}};o.userData.px=1;o.userData.gl=glow;
@@ -562,22 +589,23 @@ const SLOTS=[{x:-1.6,z:-5.2},{x:1.6,z:-5.2},{x:0,z:-5.9},{x:-3.4,z:-6.5},{x:3.4,
 const labelTex=(t,c)=>canvasTex(160,60,(g,w,h)=>{g.font='900 40px "Noto Serif TC",serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=6;g.strokeStyle='#000';g.strokeText(t,w/2,h/2);g.fillStyle=c;g.fillText(t,w/2,h/2)});
 const AFF={gold:{n:'金甲',c:0xffd36a,tex:labelTex('金甲','#ffd36a'),tip:'金甲精英：刀槍難入，先格擋讓他暈眩再打'},swift:{n:'疾風',c:0x7fdcff,tex:labelTex('疾風','#7fdcff'),tip:'疾風精英：出刀極快，提早張掌'},blood:{n:'嗜血',c:0xff4a3a,tex:labelTex('嗜血','#ff6a5a'),tip:'嗜血精英：砍中你會回血，務必格擋'}};
 const hpBgM=new THREE.SpriteMaterial({color:0x000000,opacity:.6,transparent:true,depthTest:false}),hpFgM=new THREE.SpriteMaterial({color:0xd7372b,depthTest:false});
-function spawn(type,lead){
+function spawn(type,lead,opt){
   const T=TYPES[type],mk=(lead&&lead.m&&proto[lead.m])?lead.m:T.m,clips=protoAnim[mk],o=clips?SkelU.clone(proto[mk]):proto[mk].clone(true),mats=[],BASE=clips?(proto[mk].userData.texMat||SKSTD):STD;
   const em=BASE.clone();em.userData.em=new THREE.Color(0,0,0);mats.push(em);o.traverse(c=>{if(c.isMesh&&c.material===BASE)c.material=em});
   let mix=null,acts=null;if(clips){mix=new THREE.AnimationMixer(o);acts={};for(const c of clips){const a=mix.clipAction(c);if(['windup','slash','death','hit','shoot'].includes(c.name)){a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true}acts[c.name]=a}}
   o.scale.setScalar(T.s);o.position.set(type==='boss'?0:rnd(-6,6),0,-rnd(24,32));
   const hb=new THREE.Group(),bg=new THREE.Sprite(hpBgM),fg=new THREE.Sprite(hpFgM.clone());bg.scale.set(.9,.08,1);fg.center.set(0,.5);fg.position.x=-.45;fg.scale.set(.9,.08,1);hb.add(bg,fg);hb.position.y=2.15;hb.visible=false;o.add(hb);
   scene.add(o);let hp=T.hp*(1+(S.wave-1)*.2)*S.dif.hp;
-  let aff=null;if(type!=='boss'&&S.wave>=3&&Math.random()<Math.min(.35,(.1+S.wave*.012)*(S.mod&&S.mod.k==='elite'?2.2:1)))aff=['gold','swift','blood'][Math.floor(Math.random()*3)];
+  let aff=(opt&&opt.aff)||null;if(!aff&&type!=='boss'&&!lead&&S.wave>=3&&Math.random()<Math.min(.5,(.1+S.wave*.012)*(S.mod&&S.mod.k==='elite'?2.2:1)+(S.ng?.15:0)))aff=['gold','swift','blood'][Math.floor(Math.random()*3)];
   if(aff){hp*=2.2;o.scale.multiplyScalar(1.12);const au=new THREE.Sprite(new THREE.SpriteMaterial({map:dot,color:AFF[aff].c,opacity:.7,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));au.position.y=.1;au.scale.set(1.8,.55,1);o.add(au);
     const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:AFF[aff].tex,depthTest:false,transparent:true}));lb.position.y=2.45;lb.scale.set(.7,.26,1);o.add(lb)}
   const e={o,type,T,hp,max:hp,mats,hb,fg,mix,acts,clip:null,hitT:0,lockT:0,shootT:0,castT:0,armL:o.getObjectByName('armL'),armR:o.getObjectByName('armR'),body:o.getObjectByName('body'),ph:rnd(0,TAU),st:'approach',stT:0,slot:-1,hx:rnd(-4,4),fire:rnd(1.5,3),dead:0,flash:0,stun:0,arm:0,warn:null,dmg:T.dmg*(1+S.wave*.04)*S.dif.dmg*(S.mod&&S.mod.k==='blood'?1.25:1)*(aff==='blood'?1.3:1),aff,spd:(aff==='swift'?1.5:1)*(S.mod&&S.mod.k==='swift'?1.3:1)};
   if(aff&&!S.tips['aff'+aff]){S.tips['aff'+aff]=1;hint(AFF[aff].tip,3200)}
   if(mix)playClip(e,'run',0);
-  if(S.assist)e.dmg*=.6;
+  if(S.assist)e.dmg*=.6;if(S.ng){e.hp=e.max=e.hp*1.6;e.dmg*=1.3}if(opt&&opt.weak){e.hp=e.max=e.hp*.5;e.spd*=1.2}if(opt&&opt.pos){o.position.copy(opt.pos);ink.burst(ecen(e,V()),14,C_INK,3,.5)}
+  if(lead&&S.ng&&!lead.minion){const ab=[...(lead.ab||[])];if(!ab.some(a=>a.startsWith('fan')))ab.push('fan3');if(!ab.includes('double'))ab.push('double');lead={...lead,ab,name:lead.name}}
   if(lead){e.lead=lead;e.hp=e.max=e.hp*lead.hp;e.o.scale.multiplyScalar(lead.s);e.dmg*=lead.minion?.6:type!=='boss'?1.35:1;e.abT=rnd(3,4.5);e.done=[];e.nAtk=0;
-    if(lead.pos){e.o.position.copy(lead.pos);ink.burst(ecen(e,V()),18,C_INK,3,.6)}if(lead.minion){em.userData.em=new THREE.Color(.22,0,.32)}else{S.cine={e,t:0,dur:2.4};$('cineT').textContent=lead.title||'';$('cineN').textContent=lead.name;$('cineL').textContent=lead.line?'「'+lead.line+'」':'';$('cine').style.opacity=1;document.body.classList.add('cinema');sfx.drum()}}
+    if(lead.pos){e.o.position.copy(lead.pos);ink.burst(ecen(e,V()),18,C_INK,3,.6)}if(lead.minion){em.userData.em=new THREE.Color(.22,0,.32)}else if(lead.tint){em.userData.em=new THREE.Color(...lead.tint)}if(S.ng&&!lead.minion&&type==='boss')e.enr=true;else{S.cine={e,t:0,dur:2.4};$('cineT').textContent=lead.title||'';$('cineN').textContent=lead.name;$('cineL').textContent=lead.line?'「'+lead.line+'」':'';$('cine').style.opacity=1;document.body.classList.add('cinema');sfx.drum()}}
   S.en.push(e);if(type==='boss')S.boss=e;
   if((type==='boss'||lead)&&!(lead&&lead.minion)){S.bar=e;$('bossn').textContent=lead?lead.name:'魔頭';$('bossb').style.width='100%';$('boss').style.display='block'}
 }
@@ -653,12 +681,12 @@ function damage(e,d,at,col){
 }
 function kill(e){
   e.dead=.001;e.hb.visible=false;if(e.warn){e.warn.style.display='none';e.warn=null}const c=ecen(e,V());
-  S.kills++;S.score+=Math.round(e.T.pts*S.wave*(1+Math.min(S.combo,100)*.02)*S.dif.score*(e.aff?3:1));sfx.die();if(S.relics.includes('vamp')){S.hp=Math.min(S.maxHp,S.hp+S.maxHp*.03)}
+  S.soul=(S.soul||0)+(e.lead&&!e.lead.minion?25:e.type==='boss'?20:e.aff?3:1)*(S.ng?1.5:1);S.kills++;S.score+=Math.round(e.T.pts*S.wave*(1+Math.min(S.combo,100)*.02)*S.dif.score*(e.aff?3:1));sfx.die();if(S.relics.includes('vamp')){S.hp=Math.min(S.maxHp,S.hp+S.maxHp*.03)}
   if(e.aff&&e.type!=='boss'){spawnProp('jar',e.o.position.z,0,e.o.position.x);gainXp(e.T.xp*2)}if(S.mod&&S.mod.k==='blood')gainXp(Math.ceil(e.T.xp*.5));ink.burst(c,e.type==='boss'?120:30,C_RED,5,1);ink.burst(c,e.type==='boss'?60:14,C_INK,4,1);gain(6);gainXp(e.T.xp);
   if(e===S.bar){$('boss').style.display='none';S.bar=null}if(e.lead&&!e.lead.minion){slowmo(.2,.7);flashEl('white',.6);if(e.lead.dl)setTimeout(()=>say(e.lead.name,e.lead.dl,3600),500)}if(e.type==='boss'||(e.lead&&!e.lead.minion)){banner((e.lead?e.lead.name:'魔頭')+' 伏誅','獲得一本祕笈');if(e.type==='boss'){S.boss=null;unlock('boss')}S.pendingRelic++}
 }
 function gain(v){S.gauge=Math.min(100,S.gauge+v*(1+.15*(S.sk.wj-1))*(1+Math.min(S.combo,50)*.01)*(S.relics.includes('heaven')?1.5:1))}
-function gainXp(v){S.xp+=v;while(S.xp>=need()){S.xp-=need();S.lvl++;if(S.sw.length<60)addSword();S.pending++;sfx.lvl()}hud()}
+function gainXp(v){v*=1+.15*upL('xp');S.xp+=v;while(S.xp>=need()){S.xp-=need();S.lvl++;if(S.sw.length<60)addSword();S.pending++;sfx.lvl()}hud()}
 function hurt(d){if(!S.on)return;S.chDmg=(S.chDmg||0)+d;if(S.combo>=10)floatText(tB.set(0,1.6,-2),'連擊中斷','#ff6a5a');S.combo=0;S.waveHurt=true;S.hp-=d;S.shake=.4;sfx.hurt();flashEl('flash',1);if(S.hp<=0)gameOver();hud()}
 function shieldOn(){return gesture()==='open'&&!S.mode.k&&!S.ult}
 function parry(e){
@@ -728,11 +756,25 @@ function startWave(){
 function startStoryWave(){
   const C=CH[S.ch],list=C.waves[S.cw];S.wave++;S.phase='fight';S.world=0;sfx.drum();S.waveHurt=false;S.mod=null;
   if(S.wave>=5)unlock('w5');if(S.wave>=10)unlock('w10');if(S.wave>=10&&META.diff>=1)unlock('hard10');
-  S.queue=list.map((x,i)=>typeof x==='string'?{t:i*.9+.4,type:x}:{t:i*.9+1.2,type:x.type,lead:x.lead});S.qT=0;
+  if(list.sp){startSpecial(list,C);return}
+  const L=[...list];if(S.ng){const pool=POOL[Math.min(S.ch,POOL.length-1)];for(let i=0;i<2;i++)L.splice(1,0,pool[Math.floor(Math.random()*pool.length)])}
+  S.queue=L.map((x,i)=>typeof x==='string'?{t:i*.9+.4,type:x}:{t:i*.9+1.2,type:x.type,lead:x.lead});S.qT=0;
   const last=S.cw===C.waves.length-1,ld=last&&list.find(x=>x.lead);
   banner(last?`首領 · ${ld.lead.name}`:`${C.t} · ${S.cw+1} / ${C.waves.length}`,S.ch===0&&S.cw===0?(input==='camera'?'左右揮手橫斬，雙指前指射劍，舉刀時張掌格擋':'拖曳橫斬、點擊射劍，舉刀時按住「護體」'):last?'擊敗首領，本章就結束了':'');hud();
 }
-function waveCleared(){sfx.gong();if(S.story){S.cw++;if(S.cw>=CH[S.ch].waves.length){S.phase='chapterEnd';S.phaseT=2.6;S.world=0;S.hp=S.maxHp;banner(`第${'一二三四五'[S.ch]}章 · ${CH[S.ch].t}　完`,'氣血全滿');hud();return}}if(S.mod){MODS[S.mod.k].off&&MODS[S.mod.k].off();S.mod=null}if(!S.waveHurt&&S.wave>=3)unlock('nohit');if(S.relics.includes('grow')&&S.sw.length<60){addSword();floatText(tB.set(0,2,-3),'以劍養劍 +1','#ffd36a')}S.phase='travel';propsForNext();S.phaseT=3.2;S.world=0;banner(S.story?'肅清':`第 ${S.wave} 波 肅清`,'繼續前進');S.hp=Math.min(S.maxHp,S.hp+6);hud()}
+const POOL=[['grunt'],['grunt','grunt','brute'],['grunt','archer','brute'],['grunt','brute','archer'],['grunt','brute','archer'],['grunt','brute','archer']];
+const SPN={swarm:['群敵','一大群刺客蜂擁而上，數量多但比較脆'],ambush:['伏兵！','左右兩側殺出，先顧好身邊'],elite:['精英小隊','金甲減傷、疾風迅捷、嗜血回血'],volley:['箭雨','弓手齊射，記得張掌擋暗器'],survive:['限時求生','撐過時間就算過關，敵人會源源不絕']};
+function startSpecial(W,C){const pool=POOL[Math.min(S.ch,POOL.length-1)],pick=()=>pool[Math.floor(Math.random()*pool.length)],ng=S.ng?2:0,Q=[];
+  if(W.sp==='swarm')for(let i=0;i<12+ng*2;i++)Q.push({t:.4+i*.35,type:'grunt',opt:{weak:1}});
+  if(W.sp==='ambush')for(let i=0;i<6+ng;i++){const sd=i%2?1:-1;Q.push({t:.3+i*.25,type:pick(),opt:{pos:new THREE.Vector3(sd*rnd(4.5,6.5),0,-rnd(8.5,12))}})}
+  if(W.sp==='elite')for(let i=0;i<3+ng;i++)Q.push({t:.4+i*1.2,type:pool[i%pool.length]==='archer'&&i<2?'grunt':pool[i%pool.length],opt:{aff:['gold','swift','blood'][i%3]}});
+  if(W.sp==='volley'){for(let i=0;i<5+ng;i++)Q.push({t:.3+i*.5,type:'archer'});for(let i=0;i<3;i++)Q.push({t:2+i*.8,type:'grunt'})}
+  if(W.sp==='survive')S.surv={t:W.dur+(S.ng?10:0),acc:1,pool};
+  S.queue=Q.sort((a,b)=>a.t-b.t);S.qT=0;const N=SPN[W.sp];banner(`${N[0]}`,`${C.t} · ${S.cw+1} / ${C.waves.length}　${W.sp==='survive'?'撐過 '+Math.round(S.surv.t)+' 秒':N[1]}`);if(W.sp==='survive')hint(N[1],2600);hud()}
+function survTick(dt){const V_=S.surv;V_.t-=dt;V_.acc+=dt;const alive=S.en.filter(e=>!e.dead).length;if(V_.acc>1.15&&alive<6+(S.ng?2:0)){V_.acc=0;spawn(V_.pool[Math.floor(Math.random()*V_.pool.length)])}
+  const wv=$('wv');if(wv)wv.textContent=`求生 ${Math.max(0,Math.ceil(V_.t))} 秒`;
+  if(V_.t<=0){S.surv=null;banner('撐住了！','殘敵潰散');for(const e of S.en)if(!e.dead)kill(e)}}
+function waveCleared(){sfx.gong();if(S.story){S.cw++;if(S.cw>=CH[S.ch].waves.length){S.phase='chapterEnd';S.phaseT=2.6;S.world=0;S.hp=S.maxHp;banner(`${chLabel(S.ch)} · ${CH[S.ch].t}　完`,'氣血全滿');hud();return}}if(S.mod){MODS[S.mod.k].off&&MODS[S.mod.k].off();S.mod=null}if(!S.waveHurt&&S.wave>=3)unlock('nohit');if(S.relics.includes('grow')&&S.sw.length<60){addSword();floatText(tB.set(0,2,-3),'以劍養劍 +1','#ffd36a')}S.phase='travel';propsForNext();S.phaseT=3.2;S.world=0;banner(S.story?'肅清':`第 ${S.wave} 波 肅清`,'繼續前進');S.hp=Math.min(S.maxHp,S.hp+6+4*upL('heal'));hud()}
 
 /* ================= floating text & warnings ================= */
 const dnPool=[];for(let i=0;i<28;i++){const d=document.createElement('div');d.className='dn';d.style.display='none';$('dn').append(d);dnPool.push({d,t:9,p:V()})}
@@ -997,7 +1039,7 @@ function update(dt){
   else if(S.phase==='chapterEnd'){S.phaseT-=dt;if(S.phaseT<=0)chapterDone()}
   else if(S.phase==='tut'){tutTick(dt)}
   else if(S.phase==='travel'){S.phaseT-=dt;S.world=Math.min(7,S.world+dt*6);if(S.phaseT<=0)startWave()}
-  else{S.world=Math.max(0,S.world-dt*10);S.qT+=dt;while(S.queue.length&&S.queue[0].t<=S.qT){const q=S.queue.shift();spawn(q.type,q.lead)}if(!S.queue.length&&S.en.every(e=>e.dead))waveCleared()}
+  else{S.world=Math.max(0,S.world-dt*10);S.qT+=dt;while(S.queue.length&&S.queue[0].t<=S.qT){const q=S.queue.shift();spawn(q.type,q.lead,q.opt)}if(S.surv)survTick(dt);if(!S.queue.length&&!S.surv&&S.en.every(e=>e.dead))waveCleared()}
   const W=S.world;
   if(W>0){
     ground.material.map.offset.y+=W*dt/400*60;path.material.map.offset.y+=W*dt/400*160;
@@ -1200,59 +1242,75 @@ function renderMeta(){
   $('stats').innerHTML=`<div><b>${META.bestWave}</b>最遠波數</div><div><b>${META.kills}</b>總擊殺</div><div><b>${META.bestCombo}</b>最高連擊</div><div><b>${META.ach.length}/${ACH.length}</b>成就</div>`;
   $('achs').innerHTML=ACH.map(a=>`<div class="${META.ach.includes(a[0])?'on':''}"><b>${a[1]}</b>${a[2]}</div>`).join('');
   document.querySelectorAll('#diff button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===META.diff));
-  $('chap').innerHTML=CH.map((c,i)=>`<button data-c="${i}" ${i>META.chap?'disabled':''} aria-pressed="${META.sel===i}">第${NUM[i]}章<small>${i>META.chap?'未解鎖':c.t}</small>${META.stars[i]?`<span class="stars">${'★'.repeat(META.stars[i])+'☆'.repeat(3-META.stars[i])}</span>`:''}</button>`).join('')+`<button data-c="endless" aria-pressed="${META.sel==='endless'}">無盡<small>${META.done?'無限波次':'通關後更好玩'}</small></button>`;
+  const stars=n=>n?`<span class="stars">${'★'.repeat(n)+'☆'.repeat(3-n)}</span>`:'';
+  $('chap').innerHTML=CH.slice(0,MAIN).map((c,i)=>`<button data-c="${i}" ${i>P().chap?'disabled':''} aria-pressed="${P().sel===i}">${chLabel(i)}<small>${i>P().chap?'未解鎖':c.t}</small>${stars(P().stars[i])}</button>`).join('')
+   +`<button data-c="endless" aria-pressed="${P().sel==='endless'}">無盡<small>${META.done?'無限波次':'通關後更好玩'}</small></button>`
+   +`<button data-c="${MAIN}" ${allStars()?'':'disabled'} aria-pressed="${P().sel===MAIN}">外傳<small>${allStars()?'心魔':'五章全三星解鎖'}</small>${stars(P().stars[MAIN])}</button>`;
+  $('ngSeg').hidden=!META.done;document.querySelectorAll('#ngSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===(META.ngOn?1:0)));
+  $('bShop').textContent=`劍魂修煉（劍魂 ${Math.round(META.soul||0)}）`;
 }
-$('chap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;META.sel=b.dataset.c==='endless'?'endless':+b.dataset.c;saveMeta();renderMeta()});
+$('chap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;P().sel=b.dataset.c==='endless'?'endless':+b.dataset.c;saveMeta();renderMeta()});
+$('ngSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;META.ngOn=+b.dataset.n;saveMeta();renderMeta()});
+function renderShop(){$('shopSoul').textContent=`劍魂 ${Math.round(META.soul||0)}　擊敗敵人、過章拿星都會累積劍魂；強化永久有效，每局開場生效。`;
+  $('shopList').innerHTML=UPG.map(u=>{const l=upL(u.k),mx=u.c.length,c=u.c[l];return `<div class="up"><span class="lv">${l}/${mx}</span><b>${u.n}</b><small>${l?u.d(l):'尚未修煉'}${l<mx?'　→ '+u.d(l+1):''}</small><button data-k="${u.k}" ${l>=mx||(META.soul||0)<c?'disabled':''}>${l>=mx?'已圓滿':'修煉　'+c+' 劍魂'}</button></div>`}).join('')}
+$('bShop').onclick=()=>{renderShop();$('shop').hidden=false};$('bShopClose').onclick=()=>{$('shop').hidden=true;renderMeta()};
+$('shopList').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;const u=UPG.find(x=>x.k===b.dataset.k),l=upL(u.k),c=u.c[l];if(l>=u.c.length||(META.soul||0)<c)return;META.soul-=c;META.up[u.k]=l+1;saveMeta();renderShop()});
 $('diff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;META.diff=+b.dataset.d;saveMeta();renderMeta()});
 renderMeta();
-function snapBuild(){return {lvl:S.lvl,xp:S.xp,nsw:S.sw.length,sk:{...S.sk},relics:[...S.relics],maxHp:S.maxHp,score:S.score,kills:S.kills,wave:S.wave}}
+function snapBuild(){return {lvl:S.lvl,xp:S.xp,nsw:S.sw.length-(S.metaSw||0),sk:{...S.sk},relics:[...S.relics],maxHp:S.maxHp-(S.metaHp||0),score:S.score,kills:S.kills,wave:S.wave}}
 function loadBuild(b){Object.assign(S,{lvl:b.lvl,xp:b.xp,sk:{...S.sk,...b.sk},relics:[...b.relics],maxHp:b.maxHp,hp:b.maxHp,score:b.score,kills:b.kills,wave:b.wave});
   for(const k in S.sk)if(CD[k]&&S.sk[k]>0)S.cool[k]=0;while(S.sw.length<b.nsw)addSword();if(S.sk.len)S.sw.forEach(s=>s.o.scale.setScalar(swLen()));hud()}
+function applyMeta(fresh){S.metaSw=upL('sw');S.metaHp=15*upL('hp');S.maxHp+=S.metaHp;S.hp=S.maxHp;for(let i=0;i<S.metaSw;i++)addSword();
+  S.metaCard=fresh&&upL('card')>0;if(fresh&&upL('relic')>0){const pool=Object.keys(RELICS).filter(k=>!S.relics.includes(k));if(pool.length)S.relics.push(pool[Math.floor(Math.random()*pool.length)])}hud()}
+function bankSoul(){const n=Math.round(S.soul||0);if(n>0){META.soul=(META.soul||0)+n;S.soulRun=(S.soulRun||0)+n;S.soul=0;saveMeta()}}
+const DEFAULT_LATE={lvl:12,xp:0,nsw:13,sk:{jz:3,ht:3,wj:2,yu:1,sw:1,fx:1,more:0,len:1,vit:1,jzz:1,bf:0,psh:0,sl2:1,tj:0},relics:['chain','vamp'],maxHp:125,score:0,kills:0,wave:25};
 function setChMods(on){for(const m of CH[S.ch].mods){const M=MODS[m];on?M.on():M.off&&M.off()}}
 function start(){initAudio();duck(1);reset();S.dif=DIFF[META.diff];S.newAch=[];META.runs++;$('menu').hidden=true;$('over').hidden=true;$('story').hidden=true;$('boss').style.display='none';S.boss=null;S.bar=null;S.on=true;S.paused=false;last=performance.now();
-  S.story=META.sel!=='endless';S.assist=false;S.cine=null;S.slowT=0;
-  if(!S.story){setTheme(0);banner('竹林夜行','無盡模式 · 刺客將至');return}
-  S.ch=Math.min(META.sel,META.chap);S.cw=0;const b=S.ch>0&&META.snap[S.ch];if(b)loadBuild(b);else if(S.ch>0){S.wave=CH.slice(0,S.ch).reduce((a,c)=>a+c.waves.length,0)}
-  openStory(S.ch)}
+  S.story=P().sel!=='endless';S.assist=false;S.cine=null;S.slowT=0;S.soul=0;S.soulRun=0;S.surv=null;S.ng=!!(S.story&&META.ngOn);
+  if(!S.story){applyMeta(true);if(S.metaCard)S.pending++;setTheme(0);banner('竹林夜行','無盡模式 · 刺客將至');return}
+  if(P().sel===MAIN&&allStars()){S.ch=MAIN;const b=P().snap[4]||META.p1.snap[4]||DEFAULT_LATE;loadBuild({...b,wave:Math.max(b.wave||0,25)});applyMeta(false)}
+  else{S.ch=Math.min(P().sel,P().chap,MAIN-1);const b=S.ch>0&&P().snap[S.ch];if(b){loadBuild(b);applyMeta(false)}else{applyMeta(true);if(S.ch>0)S.wave=CH.slice(0,S.ch).reduce((a,c)=>a+c.waves.length,0)}}
+  S.cw=0;openStory(S.ch)}
 function openStory(ch,end){
-  S.phase='story';S.chEnd=!!end;setTheme(end?0:ch);$('boss').style.display='none';hint('');
-  $('stSeal').textContent=end?'終章':`第${NUM[ch]}章`;$('stT').textContent=end?'御劍歸山':CH[ch].t;
-  $('stats2').textContent=end?`擊殺 ${S.kills} · 修至第 ${S.lvl} 重 · 飛劍 ${S.sw.length} 柄 · 得分 ${S.score}`:CH[ch].sub;
-  const L=end?ENDING:CH[ch].intro;$('stL').innerHTML=L.map(t=>`<p class="${t.startsWith('「')?'q':''}">${t}</p>`).join('');
+  S.phase='story';S.chEnd=!!end;setTheme(end?0:(CH[ch].theme??ch));if(!end&&CH[ch].music!=null)playTrack(CH[ch].music);$('boss').style.display='none';hint('');
+  $('stSeal').textContent=end===2?'外傳 · 終':end?(S.ng?'二周目 · 終章':'終章'):(S.ng?'二周目 · ':'')+chLabel(ch);$('stT').textContent=end===2?'心定':end?'御劍歸山':CH[ch].t;
+  $('stats2').textContent=end?`擊殺 ${S.kills} · 修至第 ${S.lvl} 重 · 飛劍 ${S.sw.length} 柄 · 得分 ${S.score} · 本局劍魂 +${S.soulRun||0}`:CH[ch].sub;
+  const L=end===2?SECRET_END:end?ENDING:CH[ch].intro;$('stL').innerHTML=L.map(t=>`<p class="${t.startsWith('「')?'q':''}">${t}</p>`).join('');
   $('stGo').firstChild.textContent=end?'回到選單':'開始';$('stRest').hidden=true;$('stShare').hidden=!end;
   const ps=[...$('stL').children];ps.forEach((p,i)=>setTimeout(()=>p.classList.add('on'),250+i*900));
   $('story').hidden=false;storyDw=0;duck(.45);
 }
 function chapterDone(){
   if(S.pending>0||S.pendingRelic>0||S.choosing){S.phaseT=.2;return}
-  setChMods(false);const done=S.ch,st=1+((S.chDmg||0)<60?1:0)+((S.chCombo||0)>=25?1:0);META.stars[done]=Math.max(META.stars[done]||0,st);delete META.assist[done];META.deaths[done]=0;
-  const rate=`第${NUM[done]}章評價 <span class="stars">${'★'.repeat(st)+'☆'.repeat(3-st)}</span>　受傷 ${Math.round(S.chDmg||0)}${(S.chDmg||0)<60?' ✓':'（&lt;60 得星）'}　最高連擊 ${S.chCombo||0}${(S.chCombo||0)>=25?' ✓':'（25 得星）'}`;
+  setChMods(false);const done=S.ch,st=1+((S.chDmg||0)<90?1:0)+((S.chCombo||0)>=30?1:0);P().stars[done]=Math.max(P().stars[done]||0,st);delete P().assist[done];P().deaths[done]=0;
+  const rate=`${chLabel(done)}評價 <span class="stars">${'★'.repeat(st)+'☆'.repeat(3-st)}</span>　受傷 ${Math.round(S.chDmg||0)}${(S.chDmg||0)<90?' ✓':'（&lt;90 得星）'}　最高連擊 ${S.chCombo||0}${(S.chCombo||0)>=30?' ✓':'（30 得星）'}　劍魂 +${Math.round((S.soul||0)+st*15*(S.ng?1.5:1))}`;S.soul=(S.soul||0)+st*15*(S.ng?1.5:1);bankSoul();
   const next=S.ch+1;
-  if(next<CH.length){META.chap=Math.max(META.chap,next);META.sel=next;META.snap[next]=snapBuild();saveMeta();renderMeta();
-    S.ch=next;S.cw=0;openStory(next);$('stats2').innerHTML=rate;$('stGo').firstChild.textContent='繼續下一章';$('stRest').hidden=false;$('stShare').hidden=false;shareCtx={t:`通過第${NUM[done]}章「${CH[done].t}」`,st}}
-  else{META.done=1;META.sel=0;saveMeta();unlock('story');renderMeta();S.ch=CH.length;openStory(0,true);$('stats2').innerHTML=rate+'<br>'+$('stats2').textContent;shareCtx={t:'通關五章 · 御劍歸山',st}}
+  if(done===MAIN){META.secret=1;saveMeta();unlock('secret');renderMeta();S.ch=CH.length;openStory(0,2);$('stats2').innerHTML=rate+'<br>'+$('stats2').textContent;shareCtx={t:'外傳 · 擊敗青崖心魔',st};return}
+  if(next<MAIN){P().chap=Math.max(P().chap,next);P().sel=next;P().snap[next]=snapBuild();saveMeta();renderMeta();
+    S.ch=next;S.cw=0;openStory(next);$('stats2').innerHTML=rate;$('stGo').firstChild.textContent='繼續下一章';$('stRest').hidden=false;$('stShare').hidden=false;shareCtx={t:`通過${chLabel(done)}「${CH[done].t}」`,st}}
+  else{META.done=1;if(S.ng){META.ngDone=1;unlock('ng')}P().sel=0;saveMeta();unlock('story');renderMeta();S.ch=CH.length;openStory(0,true);$('stats2').innerHTML=rate+'<br>'+$('stats2').textContent;shareCtx={t:'通關五章 · 御劍歸山',st}}
 }
 let storyDw=0;
 function storyGo(){
   if($('story').hidden)return;$('story').hidden=true;duck(1);
   if(S.chEnd){S.on=false;$('menu').hidden=false;return}
-  setChMods(true);S.hp=S.maxHp;S.chDmg=0;S.chCombo=0;S.assist=!!META.assist[S.ch];if(S.assist)toast('減傷模式：敵人傷害 −40%、出刀變慢');if(S.ch===0&&!META.tut){startTut();hud();return}S.phase='travel';S.phaseT=1.6;banner(`第${NUM[S.ch]}章 · ${CH[S.ch].t}`,CH[S.ch].sub);hud();
+  setChMods(true);S.hp=S.maxHp;S.chDmg=0;S.chCombo=0;S.assist=!!P().assist[S.ch];if(S.assist)toast('減傷模式：敵人傷害 −40%、出刀變慢');if(S.metaCard){S.metaCard=false;S.pending++}if(S.ch===0&&!META.tut){startTut();hud();return}S.phase='travel';S.phaseT=1.6;banner(`${S.ng?'二周目 · ':''}${chLabel(S.ch)} · ${CH[S.ch].t}`,CH[S.ch].sub+(S.ng?'　敵人更強、首領多一招':''));hud();
 }
-$('stGo').onclick=storyGo;$('tutSkip').onclick=()=>endTut(false);$('bTutAgain').onclick=()=>{META.tut=0;META.sel=0;saveMeta();renderMeta();toast('下次進第一章會先教手勢')};
+$('stGo').onclick=storyGo;$('tutSkip').onclick=()=>endTut(false);$('bTutAgain').onclick=()=>{META.tut=0;P().sel=0;saveMeta();renderMeta();toast('下次進第一章會先教手勢')};
 $('bPause').onclick=()=>S.paused?resumePlay():pausePlay();$('bResume').onclick=resumePlay;
-$('bQuit').onclick=()=>{$('pause').hidden=true;S.paused=false;if(S.story&&S.ch<CH.length)setChMods(false);if(S.mod&&MODS[S.mod.k].off)MODS[S.mod.k].off();S.on=false;S.cine=null;$('cine').style.opacity=0;document.body.classList.remove('cinema');endTut(true);camera.lookAt(CAM_T);camera.fov=baseFov;camera.updateProjectionMatrix();clearAll();duck(1);$('boss').style.display='none';$('menu').hidden=false;renderMeta()};
+$('bQuit').onclick=()=>{bankSoul();$('pause').hidden=true;S.paused=false;if(S.story&&S.ch<CH.length)setChMods(false);if(S.mod&&MODS[S.mod.k].off)MODS[S.mod.k].off();S.on=false;S.cine=null;$('cine').style.opacity=0;document.body.classList.remove('cinema');endTut(true);camera.lookAt(CAM_T);camera.fov=baseFov;camera.updateProjectionMatrix();clearAll();duck(1);$('boss').style.display='none';$('menu').hidden=false;renderMeta()};
 addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP'){S.paused?resumePlay():pausePlay()}});
-$('stRest').onclick=()=>{$('story').hidden=true;S.on=false;duck(1);clearAll();$('menu').hidden=false;renderMeta()};
+$('stRest').onclick=()=>{bankSoul();$('story').hidden=true;S.on=false;duck(1);clearAll();$('menu').hidden=false;renderMeta()};
 addEventListener('keydown',e=>{if(!$('story').hidden&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();storyGo()}});
 function storyDwell(dt){if(input!=='camera'||($('story').hidden&&$('pause').hidden))return;if(S.paused){hand.x=hand.tx;hand.y=hand.ty}const el=document.elementFromPoint(hand.x,hand.y),btn=el&&el.closest&&el.closest('button.dwell');storyDw=btn?storyDw+dt:0;document.querySelectorAll('button.dwell .fill').forEach(f=>f.style.width=(btn&&f.parentNode===btn?Math.min(1,storyDw/1.2)*100:0)+'%');if(btn&&storyDw>=1.2){storyDw=0;btn.click()}}
 function gameOver(){
   S.on=false;duck(.3,1);$('ret').style.display='none';$('lock').style.display='none';warnPool.forEach(w=>w.style.display='none');hint('');$('cards').style.display='none';$('gold').style.opacity=0;
   if(S.score>best){best=S.score;try{localStorage.setItem('yujian3d-best',best)}catch(e){}}
-  META.kills+=S.kills;META.bestWave=Math.max(META.bestWave,S.wave);META.bestCombo=Math.max(META.bestCombo,S.maxCombo);saveMeta();renderMeta();if(S.mod&&MODS[S.mod.k].off)MODS[S.mod.k].off();if(S.story&&S.ch<CH.length)setChMods(false);$('combo').style.opacity=0;
-  if(S.story&&S.ch<CH.length){META.deaths[S.ch]=(META.deaths[S.ch]||0)+1;saveMeta();$('bAssist').hidden=!(META.deaths[S.ch]>=2&&!META.assist[S.ch])}else $('bAssist').hidden=true;S.cine=null;$('cine').style.opacity=0;document.body.classList.remove('cinema');camera.lookAt(CAM_T);camera.fov=baseFov;camera.updateProjectionMatrix();endTut(true);
-  shareCtx={t:S.story&&S.ch<CH.length?`倒在第${NUM[S.ch]}章「${CH[S.ch].t}」`:`無盡模式撐到第 ${S.wave} 波`};
+  bankSoul();META.kills+=S.kills;META.bestWave=Math.max(META.bestWave,S.wave);META.bestCombo=Math.max(META.bestCombo,S.maxCombo);saveMeta();renderMeta();if(S.mod&&MODS[S.mod.k].off)MODS[S.mod.k].off();if(S.story&&S.ch<CH.length)setChMods(false);$('combo').style.opacity=0;
+  if(S.story&&S.ch<CH.length){P().deaths[S.ch]=(P().deaths[S.ch]||0)+1;saveMeta();$('bAssist').hidden=!(P().deaths[S.ch]>=2&&!P().assist[S.ch])}else $('bAssist').hidden=true;S.cine=null;$('cine').style.opacity=0;document.body.classList.remove('cinema');camera.lookAt(CAM_T);camera.fov=baseFov;camera.updateProjectionMatrix();endTut(true);
+  shareCtx={t:S.story&&S.ch<CH.length?`倒在${chLabel(S.ch)}「${CH[S.ch].t}」`:`無盡模式撐到第 ${S.wave} 波`};
   $('achNew').innerHTML=S.newAch.map(id=>{const a=ACH.find(x=>x[0]===id);return `<div class="on"><b>${a[1]}</b>新成就</div>`}).join('');
-  $('sum').textContent=S.story?`【${S.dif.n}】倒在第${NUM[S.ch]}章「${CH[S.ch].t}」第 ${S.cw+1} 波。擊殺 ${S.kills}，修至第 ${S.lvl} 重，飛劍 ${S.sw.length} 柄。再戰會從本章開頭重來，前面的進度都還在。`:`【${S.dif.n}】撐到第 ${S.wave} 波，擊殺 ${S.kills}，最高連擊 ${S.maxCombo}，修至第 ${S.lvl} 重，御劍 ${S.sw.length} 柄，得分 ${S.score}（最高 ${best}）`;$('over').hidden=false;
+  $('sum').textContent=(S.soulRun?`獲得劍魂 +${S.soulRun}（共 ${META.soul}），回選單可修煉。`:'')+(S.story?`【${S.dif.n}】倒在${chLabel(S.ch)}「${CH[S.ch].t}」第 ${S.cw+1} 波。擊殺 ${S.kills}，修至第 ${S.lvl} 重，飛劍 ${S.sw.length} 柄。再戰會從本章開頭重來，前面的進度都還在。`:`【${S.dif.n}】撐到第 ${S.wave} 波，擊殺 ${S.kills}，最高連擊 ${S.maxCombo}，修至第 ${S.lvl} 重，御劍 ${S.sw.length} 柄，得分 ${S.score}（最高 ${best}）`);$('over').hidden=false;
 }
 $('bPtr').onclick=()=>{input='pointer';start()};
 $('bCam').onclick=async()=>{initAudio();const b=$('bCam');b.disabled=true;
@@ -1278,7 +1336,7 @@ async function shareCard(){
 }
 window.__share=shareCard;
 $('bShare').onclick=shareCard;$('stShare').onclick=shareCard;
-$('bAgain').onclick=start;$('bAssist').onclick=()=>{META.assist[S.ch]=1;saveMeta();start()};
+$('bAgain').onclick=start;$('bAssist').onclick=()=>{P().assist[S.ch]=1;saveMeta();start()};
 $('bMus').onclick=()=>{initAudio();setAudio('music')};$('bSfx').onclick=()=>{initAudio();setAudio('sfx')};audioBtns();
 $('bMenu').onclick=()=>{$('over').hidden=true;$('menu').hidden=false};
 reset();S.wave=1;for(let i=0;i<3;i++)spawn('grunt');S.en.forEach(e=>e.o.position.x=rnd(-2,2));
