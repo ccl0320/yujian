@@ -818,7 +818,7 @@ const vid=$('vid'),camC=$('cam'),camX=camC.getContext('2d');
 const MPV=window.__MPV||'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',MPM=window.__MPM||'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 const MPO=d=>({baseOptions:{modelAssetPath:MPM,delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.4,minHandPresenceConfidence:.4,minTrackingConfidence:.4});
 /* hand detection in a Web Worker so it never blocks rendering; falls back to main thread */
-let HW=null,hwBusy=false,hwT=0;
+let HW=null,hwBusy=false,hwT=0,hdT=0,hdMs=0;
 function startWorker(){return new Promise((res,rej)=>{
   if(!window.Worker||!window.createImageBitmap)return rej('no worker');
   const code=`self.module={exports:{}};self.exports=self.module.exports;let __wVS=null,__wlm=null;
@@ -841,7 +841,7 @@ async function startCam(){
   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});
   vid.srcObject=stream;await vid.play();
   msg.textContent='載入手勢模型中（約 5–10 秒）…';
-  lm=null;try{if(!window.__noWorker)lm=await startWorker()}catch(e){console.warn('hand worker fallback',e);try{HW&&HW.terminate()}catch(_){}HW=null}
+  lm=null;try{if(!window.__noWorker&&/[?&]hw=1/.test(location.search))lm=await startWorker()}catch(e){console.warn('hand worker fallback',e);try{HW&&HW.terminate()}catch(_){}HW=null}
   if(!lm){const VS=await import(MPV+'/vision_bundle.mjs');const fs=await VS.FilesetResolver.forVisionTasks(MPV+'/wasm');
     try{lm=await VS.HandLandmarker.createFromOptions(fs,MPO('GPU'))}catch(e){lm=await VS.HandLandmarker.createFromOptions(fs,MPO('CPU'))}}
   camC.width=300;camC.height=224;camC.style.display='block';msg.textContent='';
@@ -877,8 +877,9 @@ function readHand(){
   if(!lm||vid.readyState<2||vid.currentTime===lastVT)return;
   if(lm.worker){const n=performance.now();if(hwBusy&&n-hwT<1000)return;hwBusy=true;hwT=n;lastVT=vid.currentTime;
     createImageBitmap(vid).then(b=>HW.postMessage({bmp:b,t:n},[b])).catch(()=>{hwBusy=false});return}
-  lastVT=vid.currentTime;
-  handResult(lm.detectForVideo(vid,performance.now()));
+  const n=performance.now();if(n-hdT<38)return;
+  lastVT=vid.currentTime;hdT=n;const r=lm.detectForVideo(vid,n),ms=performance.now()-n;hdMs=hdMs*.9+ms*.1;
+  handResult(r);
 }
 function handResult(r){
   const L=r.landmarks||[],WL=r.worldLandmarks||[];
@@ -1295,6 +1296,7 @@ function drawHud(){
 
 let last=performance.now(),hudT=0;
 const PF={t:0,n:0,acc:0};
+const DBG=/[?&]debug=1/.test(location.search)?{n:0,t:0,el:Object.assign(document.body.appendChild(document.createElement('div')),{style:'position:fixed;left:8px;bottom:8px;z-index:99;font:12px monospace;color:#9f9;background:#000a;padding:4px 8px;border-radius:6px;pointer-events:none'})}:null;
 function setDPR(d){DPR=d;renderer.setPixelRatio(DPR);resize()}
 function perf(dt){if(!S.on||S.paused||S.choosing||S.cine)return;PF.acc+=dt;PF.n++;PF.t+=dt;if(dt>.03)PF.slow=(PF.slow||0)+1;if(PF.t<1.2)return;const avg=PF.acc/PF.n,slow=(PF.slow||0)/PF.n;PF.t=PF.acc=PF.n=PF.slow=0;window.__perf={avg,DPR,Q};
   if(avg>.02||slow>.15){PF.good=0;if(DPR>1){setDPR(Math.max(1,DPR-.25))}else if(Q>.5){Q=.5;key.castShadow=false;renderer.shadowMap.needsUpdate=true}else if(DPR>.75)setDPR(.75)}
@@ -1311,6 +1313,7 @@ function loop(now){
   FR++;if(Q>.5&&(FR&1))renderer.shadowMap.needsUpdate=true;
   renderer.render(scene,camera);
   perf(dt);
+  if(DBG){DBG.n++;DBG.t+=dt;if(DBG.t>.5){DBG.el.textContent=`${Math.round(DBG.n/DBG.t)} fps · 辨識 ${hdMs.toFixed(1)}ms${lm&&lm.worker?' (背景 '+(window.__hwMs||0).toFixed(0)+'ms)':''} · 解析度 ${DPR} · 陰影 ${Q>.5?'開':'關'} · ${renderer.info.render.calls} draws`;DBG.n=DBG.t=0}}
   hudT+=dt;if(S.on&&hudT>.12){hudT=0;hud()}
   requestAnimationFrame(loop);
 }
